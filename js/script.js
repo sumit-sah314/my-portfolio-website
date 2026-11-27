@@ -131,75 +131,13 @@ function initScrollReveal() {
 /** Filled from content/profile-photos.json. */
 let PORTFOLIO_PHOTOS = [];
 
-function initHeroCarousel() {
-  const carousel = document.getElementById("hero-carousel");
+/** The hero shows one portrait: the first photo in content/profile-photos.json. */
+function initHeroPhoto() {
   const img = document.getElementById("hero-slide-img");
-  const dotsHost = document.getElementById("hero-carousel-dots");
-  if (!carousel || !img || !dotsHost) return;
-  if (PORTFOLIO_PHOTOS[0]) {
-    img.src = PORTFOLIO_PHOTOS[0].src;
-    img.alt = PORTFOLIO_PHOTOS[0].alt;
-  }
-  if (PORTFOLIO_PHOTOS.length < 2) {
-    dotsHost.hidden = true;
-    return;
-  }
-
-  let index = 0;
-  let timerId = null;
-
-  function updateDots() {
-    dotsHost.querySelectorAll("button").forEach((dot, i) => {
-      dot.classList.toggle("is-active", i === index);
-      dot.setAttribute("aria-selected", String(i === index));
-    });
-  }
-
-  function show(next) {
-    const target = (next + PORTFOLIO_PHOTOS.length) % PORTFOLIO_PHOTOS.length;
-    const swap = () => {
-      index = target;
-      img.src = PORTFOLIO_PHOTOS[index].src;
-      img.alt = PORTFOLIO_PHOTOS[index].alt;
-      updateDots();
-      requestAnimationFrame(() => img.classList.remove("is-fading"));
-    };
-    if (prefersReducedMotion()) return swap();
-    img.classList.add("is-fading");
-    window.setTimeout(swap, 350);
-  }
-
-  dotsHost.setAttribute("role", "tablist");
-  PORTFOLIO_PHOTOS.forEach((_, i) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.setAttribute("role", "tab");
-    dot.setAttribute("aria-label", `Show photo ${i + 1} of ${PORTFOLIO_PHOTOS.length}`);
-    dot.addEventListener("click", () => {
-      show(i);
-      restart();
-    });
-    dotsHost.append(dot);
-  });
-  updateDots();
-
-  function stop() {
-    if (timerId !== null) window.clearInterval(timerId);
-    timerId = null;
-  }
-  function start() {
-    stop();
-    if (!prefersReducedMotion() && !document.hidden) timerId = window.setInterval(() => show(index + 1), 5200);
-  }
-  function restart() {
-    stop();
-    start();
-  }
-
-  carousel.addEventListener("mouseenter", stop);
-  carousel.addEventListener("mouseleave", start);
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-  start();
+  const photo = PORTFOLIO_PHOTOS[0];
+  if (!img || !photo) return;
+  img.src = photo.src;
+  img.alt = photo.alt;
 }
 
 const MATH_CS_ML_INSIGHTS = [
@@ -232,37 +170,27 @@ function initEquationNote() {
       formulaEl.textContent = item.fallback;
     }
     meaningEl.textContent = item.meaning;
-    if (tagEl) tagEl.textContent = `(${index + 1})`;
+    if (tagEl) {
+      tagEl.textContent = `(${index + 1})`;
+      tagEl.setAttribute("aria-label", `Equation ${index + 1} of ${MATH_CS_ML_INSIGHTS.length}. Show the next equation.`);
+    }
   }
 
   paint();
   // KaTeX loads with `defer`; repaint once it is available.
   window.addEventListener("load", paint);
-  if (prefersReducedMotion()) return;
 
-  window.setInterval(() => {
-    if (document.hidden) return;
-    host.classList.add("is-switching");
-    window.setTimeout(() => {
+  // The equation changes only when the visitor asks for the next one.
+  tagEl?.addEventListener("click", () => {
+    const next = () => {
       index = (index + 1) % MATH_CS_ML_INSIGHTS.length;
       paint();
       host.classList.remove("is-switching");
-    }, 220);
-  }, 4200);
-}
-
-function initTypewriter() {
-  const lineEl = document.getElementById("typewriter-line");
-  if (!lineEl || prefersReducedMotion()) return;
-  const text = lineEl.textContent;
-  lineEl.textContent = "";
-  let i = 0;
-  (function tick() {
-    if (i < text.length) {
-      lineEl.textContent += text[i++];
-      window.setTimeout(tick, 32);
-    }
-  })();
+    };
+    if (prefersReducedMotion()) return next();
+    host.classList.add("is-switching");
+    window.setTimeout(next, 220);
+  });
 }
 
 // ---------- Featured slideshows ----------
@@ -279,8 +207,8 @@ function initFeaturedCarousel(carouselId, dotsId, photoLabel) {
   }
 
   let index = 0;
-  let timerId = null;
 
+  // Slides change only when a dot is clicked; nothing advances on a timer.
   function render(i) {
     index = (i + slides.length) % slides.length;
     // Slides are stacked; the active one fades in over the others (see .featured-media-slide).
@@ -294,33 +222,17 @@ function initFeaturedCarousel(carouselId, dotsId, photoLabel) {
     });
   }
 
-  function stop() {
-    if (timerId !== null) window.clearInterval(timerId);
-    timerId = null;
-  }
-  function start() {
-    stop();
-    if (!prefersReducedMotion() && !document.hidden) timerId = window.setInterval(() => render(index + 1), 5000);
-  }
-
   dotsHost.setAttribute("role", "tablist");
   slides.forEach((_, i) => {
     const dot = document.createElement("button");
     dot.type = "button";
     dot.setAttribute("role", "tab");
     dot.setAttribute("aria-label", `Show ${photoLabel} photo ${i + 1} of ${slides.length}`);
-    dot.addEventListener("click", () => {
-      render(i);
-      start();
-    });
+    dot.addEventListener("click", () => render(i));
     dotsHost.append(dot);
   });
 
-  carousel.addEventListener("mouseenter", stop);
-  carousel.addEventListener("mouseleave", start);
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
   render(0);
-  start();
 }
 
 // ---------- Content (edited through Pages CMS, stored in content/*.json) ----------
@@ -382,7 +294,18 @@ function renderProjects(items) {
         card.append(figure);
       }
       const body = make("div", "project-body");
-      body.append(make("p", "card-label", `Problem 4.${i + 1}`), make("h3", "", item.title), make("p", "", item.description));
+      body.append(make("h3", "", item.title), make("p", "", item.description));
+      // "tech" is a comma-separated list, e.g. "React, Flask, Firebase".
+      const tech = String(item.tech || "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+      if (tech.length) {
+        const list = make("ul", "project-tech");
+        list.setAttribute("aria-label", "Built with");
+        tech.forEach((t) => list.append(make("li", "", t)));
+        body.append(list);
+      }
       const links = make("div", "project-links");
       (item.links || []).forEach((link) => {
         if (!link?.url) return;
@@ -414,9 +337,12 @@ function renderAwards(items) {
         card.append(img);
       }
       const body = make("div", "theorem-body");
-      const label = make("p", "theorem-label", `Theorem 5.${i + 1} `);
-      if (item.year) label.append(make("span", "theorem-year", item.year));
-      body.append(label, make("h3", "", item.title), make("p", "", item.description));
+      if (item.year) {
+        const label = make("p", "theorem-label");
+        label.append(make("span", "theorem-year", item.year));
+        body.append(label);
+      }
+      body.append(make("h3", "", item.title), make("p", "", item.description));
       card.append(body);
       return card;
     })
@@ -517,7 +443,7 @@ function initGallery() {
   });
 }
 
-// ---------- Backdrop: floating equations + neural nets ----------
+// ---------- Backdrop: equations, code and diagrams (math x ML x CS) ----------
 
 const BACKDROP_EQUATIONS = [
   "\\nabla_\\theta \\mathcal{L}",
@@ -542,6 +468,22 @@ const BACKDROP_EQUATIONS = [
   "\\arg\\min_\\theta \\; \\mathcal{L}(\\theta)",
 ];
 
+// Code fragments: every third margin note is code instead of an equation.
+const BACKDROP_CODE = [
+  "loss.backward()",
+  "O(n log n)",
+  "for epoch in range(n):",
+  'git commit -m "∎"',
+  "optimizer.step()",
+  "while lo <= hi:",
+  "SELECT * FROM proofs;",
+  "model.eval()",
+  "dist[v] = min(dist[v], dist[u] + w)",
+  "with torch.no_grad():",
+  "assert P != NP  # TODO",
+  "return f(n - 1) + f(n - 2)",
+];
+
 // Layer sizes for the little network diagrams.
 const BACKDROP_NETS = [
   [3, 5, 5, 2],
@@ -559,7 +501,7 @@ function seededRandom(seed) {
   };
 }
 
-function buildNetworkSvg(layers, width, height, rand) {
+function buildNetworkSvg(layers, width, height) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -586,16 +528,6 @@ function buildNetworkSvg(layers, width, height, rand) {
         line.setAttribute("y2", b.y);
         line.classList.add("bd-edge");
         svg.append(line);
-
-        // About a third of the edges carry a travelling "signal".
-        if (rand() < 0.35) {
-          const pulse = line.cloneNode();
-          pulse.setAttribute("class", "bd-pulse");
-          pulse.setAttribute("pathLength", "100");
-          pulse.style.animationDelay = `${(li * 0.6 + rand() * 2.4).toFixed(2)}s`;
-          pulse.style.animationDuration = `${(2.4 + rand() * 1.6).toFixed(2)}s`;
-          svg.append(pulse);
-        }
       }
     }
   }
@@ -610,6 +542,96 @@ function buildNetworkSvg(layers, width, height, rand) {
   });
   return svg;
 }
+
+function svgEl(tag, attrs, className) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+  if (className) el.setAttribute("class", className);
+  return el;
+}
+
+function blankSvg(width, height, className) {
+  return svgEl("svg", { viewBox: `0 0 ${width} ${height}`, width, height }, `bd-net ${className}`);
+}
+
+function svgText(x, y, text, className = "bd-label") {
+  const t = svgEl("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central" }, className);
+  t.textContent = String(text);
+  return t;
+}
+
+/** A binary search tree with the path to one key highlighted. */
+function buildTreeSvg() {
+  const svg = blankSvg(230, 150, "bd-tree");
+  const keys = [8, 3, 10, 1, 6, 9, 14];
+  const pos = [[115, 22], [60, 72], [170, 72], [30, 124], [90, 124], [145, 124], [200, 124]];
+  const onPath = new Set([0, 1, 4]); // searching for 6: 8 -> 3 -> 6
+  [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]].forEach(([a, b]) => {
+    const hot = onPath.has(a) && onPath.has(b);
+    svg.append(svgEl("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1] }, hot ? "bd-edge bd-hot" : "bd-edge"));
+  });
+  keys.forEach((k, i) => {
+    svg.append(svgEl("circle", { cx: pos[i][0], cy: pos[i][1], r: 13 }, onPath.has(i) ? "bd-node bd-hot" : "bd-node"));
+    svg.append(svgText(pos[i][0], pos[i][1], k));
+  });
+  return svg;
+}
+
+/** A small weighted graph, the kind Dijkstra's algorithm runs on. */
+function buildGraphSvg() {
+  const svg = blankSvg(230, 150, "bd-graph");
+  const pos = [[24, 75], [90, 24], [95, 126], [160, 60], [206, 118]];
+  const edges = [[0, 1, 4], [0, 2, 2], [1, 3, 5], [2, 3, 8], [2, 4, 10], [3, 4, 2], [1, 2, 1]];
+  edges.forEach(([a, b, w]) => {
+    svg.append(svgEl("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1] }, "bd-edge"));
+    svg.append(svgText((pos[a][0] + pos[b][0]) / 2 + 7, (pos[a][1] + pos[b][1]) / 2 - 7, w, "bd-label bd-weight"));
+  });
+  "ABCDE".split("").forEach((name, i) => {
+    svg.append(svgEl("circle", { cx: pos[i][0], cy: pos[i][1], r: 12 }, i === 0 ? "bd-node bd-hot" : "bd-node"));
+    svg.append(svgText(pos[i][0], pos[i][1], name));
+  });
+  return svg;
+}
+
+/** A sorted array in the middle of a binary search, with lo / mid / hi pointers. */
+function buildArraySvg() {
+  const values = [2, 5, 8, 12, 16, 23, 38, 56];
+  const cell = 26;
+  const svg = blankSvg(values.length * cell + 4, 92, "bd-array");
+  values.forEach((v, i) => {
+    const x = 2 + i * cell;
+    svg.append(svgEl("rect", { x, y: 22, width: cell, height: cell }, i === 3 ? "bd-cell bd-hot" : "bd-cell"));
+    svg.append(svgText(x + cell / 2, 22 + cell / 2, v));
+    svg.append(svgText(x + cell / 2, 10, i, "bd-label bd-index"));
+  });
+  [[0, "lo"], [3, "mid"], [7, "hi"]].forEach(([i, name]) => {
+    const x = 2 + i * cell + cell / 2;
+    svg.append(svgEl("line", { x1: x, y1: 76, x2: x, y2: 54 }, "bd-edge bd-hot"));
+    svg.append(svgText(x, 86, name, "bd-label bd-pointer"));
+  });
+  return svg;
+}
+
+/** A matrix in brackets: the data every model on this page multiplies. */
+function buildMatrixSvg() {
+  const svg = blankSvg(150, 110, "bd-matrix");
+  svg.append(svgEl("path", { d: "M18 8 H8 V102 H18" }, "bd-edge"));
+  svg.append(svgEl("path", { d: "M132 8 H142 V102 H132" }, "bd-edge"));
+  [[1, 0, 2], [0, 3, 1], [4, 1, 0]].forEach((row, r) =>
+    row.forEach((v, c) => svg.append(svgText(40 + c * 35, 25 + r * 30, v)))
+  );
+  return svg;
+}
+
+/** Margin diagrams, in order down the page: ML, CS and math take turns. */
+const BACKDROP_DIAGRAMS = [
+  (i) => buildNetworkSvg(BACKDROP_NETS[i % BACKDROP_NETS.length], 230, 150),
+  buildTreeSvg,
+  buildArraySvg,
+  (i) => buildNetworkSvg(BACKDROP_NETS[(i + 1) % BACKDROP_NETS.length], 230, 150),
+  buildGraphSvg,
+  buildMatrixSvg,
+];
 
 function initBackdrop() {
   const host = document.getElementById("backdrop");
@@ -642,7 +664,10 @@ function initBackdrop() {
       const tex = BACKDROP_EQUATIONS[i % BACKDROP_EQUATIONS.length];
       const el = document.createElement("span");
       el.className = "bd-eq";
-      if (window.katex?.render) {
+      if (i % 3 === 2) {
+        el.classList.add("bd-code");
+        el.textContent = BACKDROP_CODE[Math.floor(i / 3) % BACKDROP_CODE.length];
+      } else if (window.katex?.render) {
         window.katex.render(tex, el, { throwOnError: false });
       } else {
         el.textContent = tex.replace(/\\[a-zA-Z]+|[{}\\!]/g, " ").replace(/\s+/g, " ");
@@ -658,16 +683,13 @@ function initBackdrop() {
       el.style.top = `${Math.round(y)}px`;
       el.style.fontSize = `${Math.round(14 + rand() * 12)}px`;
       el.style.setProperty("--rot", `${(rand() * 16 - 8).toFixed(1)}deg`);
-      el.style.setProperty("--drift", `${Math.round(12 + rand() * 22)}px`);
-      el.style.animationDuration = `${Math.round(14 + rand() * 14)}s`;
-      el.style.animationDelay = `${(-rand() * 20).toFixed(1)}s`;
       host.append(el);
     }
 
     // Neural nets: one large behind the title page, then alternating margins down the page.
     const hero = document.getElementById("home");
     if (hero && !narrow) {
-      const net = buildNetworkSvg([4, 7, 7, 5, 2], 520, 300, rand);
+      const net = buildNetworkSvg([4, 7, 7, 5, 2], 520, 300);
       net.classList.add("bd-net-hero");
       net.style.left = `${Math.round(left + pageWidth * 0.28)}px`;
       net.style.top = `${Math.round(hero.offsetTop + 70)}px`;
@@ -677,10 +699,9 @@ function initBackdrop() {
     const netEvery = narrow ? 1600 : 1100;
     const nets = Math.max(1, Math.floor(height / netEvery));
     for (let i = 0; i < nets; i++) {
-      const layers = BACKDROP_NETS[i % BACKDROP_NETS.length];
-      const w = narrow ? 180 : 230;
-      const h = narrow ? 120 : 150;
-      const net = buildNetworkSvg(layers, w, h, rand);
+      const net = BACKDROP_DIAGRAMS[i % BACKDROP_DIAGRAMS.length](i);
+      const w = Number(net.getAttribute("width"));
+      if (narrow) net.style.transform = "scale(0.78)";
       const onLeft = i % 2 === 1;
       const x = onLeft ? Math.max(-60, left - w * 0.75) : Math.min(width - w * 0.3, right - w * 0.25);
       net.style.left = `${Math.round(x)}px`;
@@ -708,12 +729,11 @@ initScrollSpy();
 initScrollProgress();
 initScrollReveal();
 initEquationNote();
-initTypewriter();
 initFeaturedCarousel("featured-msft-carousel", "featured-msft-dots", "Microsoft");
 initFeaturedCarousel("featured-pytorch-carousel", "featured-pytorch-dots", "PyTorch Conference");
 initBackdrop();
 
 loadContent().then(() => {
-  initHeroCarousel();
+  initHeroPhoto();
   initGallery();
 });

@@ -124,6 +124,10 @@ content:
       - name: description
         label: Description
         type: text
+      - name: tech
+        label: Built with
+        type: string
+        description: Comma-separated, e.g. "React, Flask, Firebase". Shown as tags on the card.
       - name: links
         label: Links
         type: object

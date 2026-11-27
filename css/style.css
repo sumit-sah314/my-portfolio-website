@@ -21,6 +21,7 @@
   --accent-soft: rgba(194, 65, 12, 0.12);
   --highlight: rgba(250, 204, 21, 0.45);
   --grid-line: rgba(37, 64, 140, 0.07);
+  --grid-major: rgba(37, 64, 140, 0.12);
   --margin-line: rgba(194, 65, 12, 0.22);
   --shadow-ink: rgba(27, 35, 64, 0.14);
   --topbar-bg: rgba(245, 241, 232, 0.86);
@@ -46,6 +47,7 @@
   --accent-soft: rgba(242, 201, 76, 0.16);
   --highlight: rgba(242, 201, 76, 0.24);
   --grid-line: rgba(236, 239, 232, 0.045);
+  --grid-major: rgba(236, 239, 232, 0.08);
   --margin-line: rgba(242, 201, 76, 0.16);
   --shadow-ink: rgba(0, 0, 0, 0.45);
   --topbar-bg: rgba(20, 26, 25, 0.86);
@@ -123,6 +125,17 @@ body {
   font: 400 16px/1.7 var(--font-body);
   overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Paper and chalk: engineering paper, a stronger line every 5 cells */
+[data-theme="paper"] body,
+[data-theme="chalk"] body {
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 140px 140px, 140px 140px, 28px 28px, 28px 28px;
 }
 
 /* Ocean: Manim NumberPlane — faint minor lines plus brighter major lines every 4 cells */
@@ -306,12 +319,6 @@ p {
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.nav-num {
-  font: 500 11px/1 var(--font-mono);
-  color: var(--accent);
-  opacity: 0.8;
-}
-
 .nav-links a:hover {
   color: var(--text-main);
   background: var(--accent-soft);
@@ -487,11 +494,6 @@ main {
   transform: translateY(-8px);
 }
 
-.section-num {
-  font: 500 15px/1 var(--font-mono);
-  color: var(--accent);
-}
-
 .section-head h2 {
   font-size: clamp(32px, 5vw, 48px);
   letter-spacing: -0.02em;
@@ -593,18 +595,6 @@ main {
   margin-bottom: 28px;
   font: italic 400 clamp(17px, 2vw, 20px)/1.6 var(--font-display);
   color: var(--accent-strong);
-}
-
-.tw-cursor {
-  margin-left: 2px;
-  color: var(--accent);
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
 }
 
 .abstract {
@@ -719,14 +709,8 @@ main {
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  transition: opacity 0.35s ease;
 }
 
-.hero-image.is-fading {
-  opacity: 0;
-}
-
-.hero-carousel-dots,
 .featured-media-dots {
   position: absolute;
   left: 50%;
@@ -739,7 +723,6 @@ main {
   transform: translateX(-50%);
 }
 
-.hero-carousel-dots button,
 .featured-media-dots button {
   width: 8px;
   height: 8px;
@@ -750,7 +733,6 @@ main {
   cursor: pointer;
 }
 
-.hero-carousel-dots button.is-active,
 .featured-media-dots button.is-active {
   background: #fff;
   width: 18px;
@@ -819,8 +801,23 @@ main {
 }
 
 .equation-tag {
+  padding: 6px 8px;
   font: 500 14px/1 var(--font-mono);
   color: var(--text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.equation-tag::after {
+  content: " BB"; /* ↻ */
+  color: var(--accent);
+}
+
+.equation-tag:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
 }
 
 /* ---------- §1 About ---------- */
@@ -1132,6 +1129,23 @@ main {
   font-size: 15px;
 }
 
+.project-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.project-tech li {
+  padding: 3px 8px;
+  font: 500 12px/1.4 var(--font-mono);
+  color: var(--text-muted);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
 .project-links {
   display: flex;
   flex-direction: column;
@@ -1397,6 +1411,10 @@ main {
   margin-bottom: 24px;
 }
 
+.footer-cta {
+  margin-bottom: 28px;
+}
+
 .footer-socials {
   justify-content: center;
   margin-bottom: 36px;
@@ -1417,7 +1435,7 @@ main {
   box-shadow: 4px 4px 0 var(--shadow-ink);
 }
 
-/* ---------- Backdrop: floating equations + neural nets ---------- */
+/* ---------- Backdrop: equations, code and diagrams ---------- */
 
 body {
   position: relative;
@@ -1440,20 +1458,10 @@ body {
   color: var(--text-main);
   opacity: var(--bd-eq-opacity);
   transform: rotate(var(--rot));
-  animation: bd-float ease-in-out infinite alternate;
 }
 
 .bd-eq .katex {
   font-size: 1em;
-}
-
-@keyframes bd-float {
-  from {
-    transform: translateY(0) rotate(var(--rot));
-  }
-  to {
-    transform: translateY(calc(var(--drift) * -1)) rotate(calc(var(--rot) * -0.5));
-  }
 }
 
 .bd-net {
@@ -1467,28 +1475,10 @@ body {
 }
 
 .bd-edge {
+  fill: none;
   stroke: var(--text-main);
   stroke-width: 1;
   opacity: 0.5;
-}
-
-/* A short dash that runs along the edge: a signal moving forward through the net. */
-.bd-pulse {
-  stroke: var(--accent);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 10 100;
-  stroke-dashoffset: 10;
-  animation: bd-signal linear infinite;
-}
-
-@keyframes bd-signal {
-  from {
-    stroke-dashoffset: 10;
-  }
-  to {
-    stroke-dashoffset: -100;
-  }
 }
 
 .bd-node {
@@ -1497,17 +1487,63 @@ body {
   stroke-width: 1.6;
 }
 
+/* Code fragments among the equations */
+.bd-code {
+  font-family: var(--font-mono);
+  font-size: 0.8em !important;
+}
+
+/* CS diagrams: tree, graph, array, matrix */
+.bd-cell {
+  fill: var(--bg-main);
+  stroke: var(--text-main);
+  stroke-width: 1;
+}
+
+.bd-label {
+  font: 500 11px var(--font-mono);
+  fill: var(--text-main);
+}
+
+.bd-weight,
+.bd-index {
+  font-size: 9px;
+  fill: var(--accent);
+}
+
+.bd-pointer {
+  font-size: 10px;
+  fill: var(--accent);
+}
+
+.bd-matrix .bd-label {
+  font-size: 15px;
+}
+
+/* Highlighted search path, pointer and start node */
+.bd-edge.bd-hot {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  opacity: 1;
+}
+
+.bd-cell.bd-hot,
+.bd-node.bd-hot {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
 :root,
 [data-theme="paper"] {
-  --bd-eq-opacity: 0.17;
-  --bd-net-opacity: 0.32;
+  --bd-eq-opacity: 0.1;
+  --bd-net-opacity: 0.2;
 }
 
 [data-theme="chalk"],
 [data-theme="ocean"],
 [data-theme="gold"] {
-  --bd-eq-opacity: 0.15;
-  --bd-net-opacity: 0.28;
+  --bd-eq-opacity: 0.09;
+  --bd-net-opacity: 0.18;
 }
 
 @media (max-width: 900px) {
@@ -1516,8 +1552,8 @@ body {
   [data-theme="chalk"],
   [data-theme="ocean"],
   [data-theme="gold"] {
-    --bd-eq-opacity: 0.08;
-    --bd-net-opacity: 0.18;
+    --bd-eq-opacity: 0.06;
+    --bd-net-opacity: 0.12;
   }
 }
 

@@ -173,7 +173,7 @@ export function chunksFromContent({ experience = [], projects = [], awards = [] 
     [e.title, e.organization, e.dates, e.description].filter(Boolean).join("\n"),
   );
   add("projects", "Projects", projects, (p) =>
-    [p.title, p.description, ...(p.links || []).filter((l) => l?.url).map((l) => `${l.label || "Link"}: ${l.url}`)]
+    [p.title, p.description, p.tech && `Built with: ${p.tech}`, ...(p.links || []).filter((l) => l?.url).map((l) => `${l.label || "Link"}: ${l.url}`)]
       .filter(Boolean)
       .join("\n"),
   );

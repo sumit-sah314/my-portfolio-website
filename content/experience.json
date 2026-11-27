@@ -1,12 +1,12 @@
 [
   {
     "title": "Machine Learning Engineering Intern",
-    "organization": "Microsoft (Full-time) - Redmond, Washington, United States (On-site)",
-    "dates": "May 2026 - Present",
-    "description": "Collaborated with the ODSP-DEEDS team to improve hierarchical RAG systems for stronger Copilot grounding. Evaluated diverse query sets for container summarization and semantic search, and compared flat vs hierarchical retrieval to improve retrieval quality and optimize recall."
+    "organization": "Microsoft (Internship) - Redmond, Washington, United States (On-site)",
+    "dates": "May 2026 - Aug 2026",
+    "description": "Collaborated with the ODSP-DEEDS team to improve hierarchical RAG systems for stronger Copilot grounding. Evaluated diverse query sets for container summarization and semantic search, and compared flat vs hierarchical retrieval, raising Recall@K from a 68% baseline to as high as 96%."
   },
   {
-    "title": "Data Analysis & Visualisation Assistant",
+    "title": "Data Analysis & Visualization Assistant",
     "organization": "Texas State University Libraries (Part-time) - San Marcos, Texas, United States (On-site)",
     "dates": "Aug 2025 - May 2026",
     "description": "Assisted students, faculty, and staff with analysis and visualization for research projects, supported DataSpace documentation and tutorials, improved metadata in TXST Dataverse, and helped run workshops and outreach activities."

@@ -2,7 +2,7 @@
   {
     "title": "Outstanding Undergraduate Student Award",
     "year": "2026",
-    "image": "/assets/images/awards/outstanding.png",
+    "image": "/assets/images/awards/outstanding.jpg",
     "imageAlt": "Outstanding Undergraduate Student Award photo",
     "imagePosition": "80% 24%",
     "description": "Recognized by the TXST Mathematics Department for academic achievement, contributions to the department, serving as President of the Math Club, and delivering departmental talks."
@@ -21,7 +21,7 @@
     "image": "/assets/images/awards/deanslist.png",
     "imageAlt": "Dean's List recognition visual",
     "imagePosition": "",
-    "description": "Recognized for outstanding academic performance at Texas State University by being named to the Dean's List. Achieved a perfect 4.0/4.0 GPA multiple semesters, placing among the top students for academic excellence."
+    "description": "Recognized for outstanding academic performance at Texas State University by being named to the Dean's List. Achieved a perfect 4.0/4.0 GPA in multiple semesters, placing among the top students for academic excellence."
   },
   {
     "title": "RMF Bias Analysis Recognition",
@@ -50,7 +50,7 @@
   {
     "title": "Named BOSS Scholar",
     "year": "2025 - 2026",
-    "image": "/assets/images/awards/boss.png",
+    "image": "/assets/images/awards/boss.jpg",
     "imageAlt": "BOSS honorable scholarships recognition",
     "imagePosition": "",
     "description": "Recipient of multiple scholarships, including the Lullene and Anderson Family Association Scholarship, Merry Kontz Honors College Scholarship, Student Government Scholarship, and Department of Mathematics Scholarship."
