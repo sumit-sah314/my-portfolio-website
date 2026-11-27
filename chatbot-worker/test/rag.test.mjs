@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContents, cleanHistory, cleanMessage, cosine, sourceSections, topK } from "../src/rag.js";
+import { SYSTEM_PROMPT, buildContents, cleanHistory, cleanMessage, cosine, sourceSections, systemPrompt, topK } from "../src/rag.js";
 import { chunksFromContent, chunksFromGallery, chunksFromHtml, chunksFromNotes, contactChunk, fillTypewriter, htmlToText } from "../scripts/build-index.mjs";
 
 test("cosine similarity", () => {
@@ -123,4 +123,11 @@ test("chunksFromNotes skips sections that are only comments", async () => {
   const chunks = chunksFromNotes(dir);
   assert.equal(chunks.length, 1);
   assert.equal(chunks[0].title, "Education");
+});
+
+test("systemPrompt adds today's date in Central Time", () => {
+  // 03:00 UTC on Nov 27 is still the evening of Nov 26 in Texas.
+  const prompt = systemPrompt(new Date("2026-11-27T03:00:00Z"));
+  assert.ok(prompt.startsWith(SYSTEM_PROMPT));
+  assert.match(prompt, /Today's date is Thursday, November 26, 2026\./);
 });

@@ -4,7 +4,7 @@
 
 import knowledge from "./knowledge.json";
 import { DEFAULT_CHAT_MODEL, DEFAULT_EMBED_MODEL, GeminiError, embedQuery, generate } from "./gemini.js";
-import { SYSTEM_PROMPT, buildContents, cleanHistory, cleanMessage, sourceSections, topK } from "./rag.js";
+import { buildContents, cleanHistory, cleanMessage, sourceSections, systemPrompt, topK } from "./rag.js";
 
 // 8 short chunks is still a small prompt, and list questions ("what awards...") need several.
 const TOP_K = 8;
@@ -93,7 +93,7 @@ export default {
       const queryEmbedding = await embedQuery(env.GEMINI_API_KEY, embedModel, message);
       const retrieved = topK(queryEmbedding, knowledge.chunks, TOP_K);
       const contents = buildContents(message, history, retrieved);
-      const answer = await generate(env.GEMINI_API_KEY, env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, SYSTEM_PROMPT, contents);
+      const answer = await generate(env.GEMINI_API_KEY, env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, systemPrompt(), contents);
       // When the bot couldn't answer, listing sources would wrongly suggest it found something.
       const couldNotAnswer = /\b(don't|do not) know\b|can only help with/i.test(answer);
       return json({ answer, sources: couldNotAnswer ? [] : sourceSections(retrieved) }, 200, cors);
