@@ -47,52 +47,75 @@
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", `Chat with ${BOT_NAME}`);
 
+  const ICON = (path) =>
+    `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+
+  function iconButton(className, label, path) {
+    const button = el("button", `chatbot-icon-btn ${className}`);
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.innerHTML = ICON(path);
+    return button;
+  }
+
   const header = el("header", "chatbot-header");
   const identity = el("div", "chatbot-identity");
   const headerAvatar = el("span", "chatbot-avatar chatbot-avatar-lg", "Σ");
   headerAvatar.setAttribute("aria-hidden", "true");
   const titleWrap = el("div");
-  const title = el("p", "chatbot-title", BOT_NAME);
-  title.append(el("span", "chatbot-status", "online"));
-  titleWrap.append(title, el("p", "chatbot-subtitle", "The sum of all things Sumit · AI, may make mistakes"));
+  titleWrap.append(el("p", "chatbot-title", BOT_NAME), el("p", "chatbot-subtitle", "AI assistant · answers from Sumit's resume and site"));
   identity.append(headerAvatar, titleWrap);
-  const closeBtn = el("button", "chatbot-close");
-  closeBtn.type = "button";
-  closeBtn.setAttribute("aria-label", "Close chat");
-  closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  header.append(identity, closeBtn);
+  const actions = el("div", "chatbot-actions");
+  const resetBtn = iconButton("chatbot-reset", "Start a new chat", '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>');
+  const closeBtn = iconButton("chatbot-close", "Close chat", '<path d="M6 6l12 12M18 6L6 18"/>');
+  actions.append(resetBtn, closeBtn);
+  header.append(identity, actions);
 
   const log = el("div", "chatbot-log");
   log.setAttribute("aria-live", "polite");
 
   const suggestions = el("div", "chatbot-suggestions");
-  SUGGESTIONS.forEach((question) => {
-    const chip = el("button", "chatbot-chip", question);
-    chip.type = "button";
-    chip.addEventListener("click", () => ask(question));
-    suggestions.append(chip);
-  });
+  const asked = new Set();
+  // Shows the starter questions the visitor hasn't asked yet, so there is always a next step.
+  function renderSuggestions() {
+    suggestions.replaceChildren(
+      ...SUGGESTIONS.filter((q) => !asked.has(q)).map((question) => {
+        const chip = el("button", "chatbot-chip", question);
+        chip.type = "button";
+        chip.addEventListener("click", () => ask(question));
+        return chip;
+      })
+    );
+    suggestions.hidden = !suggestions.childElementCount;
+  }
 
   const form = el("form", "chatbot-form");
   const input = el("input", "chatbot-input");
   input.type = "text";
   input.maxLength = MAX_CHARS;
-  input.placeholder = `Ask ${BOT_NAME} anything about Sumit…`;
+  input.placeholder = `Ask about Sumit's work, research, awards…`;
   input.setAttribute("aria-label", "Your question");
   input.autocomplete = "off";
   const send = el("button", "chatbot-send");
   send.type = "submit";
   send.setAttribute("aria-label", "Send");
-  send.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  send.innerHTML = ICON('<path d="M5 12h14M13 6l6 6-6 6"/>');
   form.append(input, send);
 
-  panel.append(header, log, suggestions, form);
+  const footnote = el("p", "chatbot-footnote", "AI can make mistakes. For anything important, email Sumit.");
+
+  panel.append(header, log, suggestions, form, footnote);
   document.body.append(panel, toggle);
 
-  addMessage(
-    "assistant",
-    `Hey, I'm ${BOT_NAME}, Sumit's assistant. Σ means "sum", so think of me as the sum of everything Sumit: experience, projects, research, and awards. What would you like to know?`
-  );
+  function greet() {
+    log.replaceChildren();
+    history.length = 0;
+    asked.clear();
+    addMessage("assistant", `Hi, I'm ${BOT_NAME}. Σ means "sum", so I'm the sum of everything Sumit: experience, projects, research, and awards. What would you like to know?`);
+    renderSuggestions();
+  }
+  greet();
 
   // ---------- Behaviour ----------
 
@@ -118,10 +141,36 @@
     return row;
   }
 
+  // Builds message text with web links and email addresses made clickable (text nodes only, no HTML).
+  function linkify(text) {
+    const p = el("p", "chatbot-msg-text");
+    const pattern = /(https?:\/\/[^\s)]+[^\s).,;!?]|[\w.+-]+@[\w-]+\.[\w.]+[a-z])/gi;
+    let last = 0;
+    for (const match of text.matchAll(pattern)) {
+      p.append(text.slice(last, match.index));
+      const value = match[0];
+      const a = el("a", "chatbot-link", value.replace(/^https?:\/\//, ""));
+      a.href = value.includes("@") && !value.startsWith("http") ? `mailto:${value}` : value;
+      if (a.href.startsWith("http")) {
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+      p.append(a);
+      last = match.index + value.length;
+    }
+    p.append(text.slice(last));
+    return p;
+  }
+
   function addMessage(role, text, sources) {
     const bubble = el("div", `chatbot-msg chatbot-msg-${role}`);
-    bubble.append(el("p", "chatbot-msg-text", text));
-    if (sources?.length) bubble.append(el("p", "chatbot-sources", `From: ${sources.join(", ")}`));
+    bubble.append(role === "assistant" ? linkify(text) : el("p", "chatbot-msg-text", text));
+    if (sources?.length) {
+      const list = el("ul", "chatbot-sources");
+      list.setAttribute("aria-label", "Sources");
+      sources.forEach((source) => list.append(el("li", "", source)));
+      bubble.append(list);
+    }
     appendRow(role, bubble);
     return bubble;
   }
@@ -137,6 +186,7 @@
     const text = question.trim().slice(0, MAX_CHARS);
     if (!text || busy) return;
 
+    asked.add(text);
     suggestions.hidden = true;
     addMessage("user", text);
     input.value = "";
@@ -168,12 +218,19 @@
       addMessage("assistant", "I couldn't reach the chatbot service. Please check your connection and try again.").classList.add("chatbot-msg-error");
     } finally {
       setBusy(false);
+      renderSuggestions();
+      log.scrollTop = log.scrollHeight;
       input.focus();
     }
   }
 
   toggle.addEventListener("click", () => setOpen(panel.hidden));
   closeBtn.addEventListener("click", () => setOpen(false));
+  resetBtn.addEventListener("click", () => {
+    if (busy) return;
+    greet();
+    input.focus();
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     ask(input.value);
