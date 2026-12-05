@@ -349,9 +349,33 @@ function renderAwards(items) {
   );
 }
 
+function renderTalks(items) {
+  const host = document.getElementById("talk-list");
+  if (!host) return;
+  host.replaceChildren(
+    ...items.map((item) => {
+      const li = make("li", "timeline-item");
+      const body = make("div", "timeline-body");
+      body.append(make("h3", "", item.title), make("p", "timeline-org", item.venue));
+      if (item.description) body.append(make("p", "", item.description));
+      if (item.link) {
+        const p = make("p");
+        const a = make("a", "text-link", "Slides / recording");
+        a.href = item.link;
+        a.target = "_blank";
+        a.rel = "noopener";
+        p.append(a);
+        body.append(p);
+      }
+      li.append(make("span", "timeline-date", item.date), body);
+      return li;
+    })
+  );
+}
+
 async function loadContent() {
-  const [profile, gallery, experience, projects, awards] = await Promise.all(
-    ["profile-photos", "gallery", "experience", "projects", "awards"].map(loadJson)
+  const [profile, gallery, experience, projects, awards, talks] = await Promise.all(
+    ["profile-photos", "gallery", "experience", "projects", "awards", "talks"].map(loadJson)
   );
 
   PORTFOLIO_PHOTOS = profile.filter((p) => p.image).map((p) => ({ src: asset(p.image), alt: p.alt || "Photo of Sumit Sah" }));
@@ -368,6 +392,7 @@ async function loadContent() {
   renderExperience(experience);
   renderProjects(projects);
   renderAwards(awards);
+  renderTalks(talks);
 }
 
 // ---------- Gallery grid + lightbox ----------

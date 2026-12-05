@@ -170,3 +170,29 @@ content:
       - name: description
         label: Description
         type: text
+
+  - name: talks
+    label: Invited Talks
+    type: file
+    path: content/talks.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Talk title
+        type: string
+        required: true
+      - name: venue
+        label: Venue / host
+        type: string
+        description: e.g. "DEAM Seminar, Department of Mathematics, Texas State University".
+      - name: date
+        label: Date
+        type: string
+        description: e.g. "Apr 2026". Keep the newest talk at the top of the list.
+      - name: description
+        label: Description (optional)
+        type: text
+      - name: link
+        label: Slides or recording URL (optional)
+        type: string

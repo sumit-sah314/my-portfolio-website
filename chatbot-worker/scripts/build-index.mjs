@@ -4,7 +4,7 @@
 // Sources:
 //   - knowledge/*.md            your resume and notes (one chunk per "## " heading)
 //   - ../index.html             website sections written in the page (intro, about, featured, contact)
-//   - ../content/*.json         experience, projects, awards, gallery (edited through Pages CMS)
+//   - ../content/*.json         experience, projects, awards, talks, gallery (edited through Pages CMS)
 //
 // Usage:
 //   npm run build-index                   embed with Gemini and write src/knowledge.json
@@ -159,7 +159,7 @@ export function chunksFromGallery(photos) {
 }
 
 /** One chunk per item in content/experience.json, projects.json and awards.json. */
-export function chunksFromContent({ experience = [], projects = [], awards = [] }) {
+export function chunksFromContent({ experience = [], projects = [], awards = [], talks = [] }) {
   const chunks = [];
   const add = (key, section, items, toText) => {
     items.forEach((item, i) => {
@@ -178,6 +178,9 @@ export function chunksFromContent({ experience = [], projects = [], awards = [] 
       .join("\n"),
   );
   add("awards", "Awards and Honors", awards, (a) => [a.title, a.year, a.description].filter(Boolean).join("\n"));
+  add("talks", "Invited Talks", talks, (t) =>
+    [`Invited talk: "${t.title}"`, t.venue, t.date, t.description, t.link && `Link: ${t.link}`].filter(Boolean).join("\n"),
+  );
   return chunks;
 }
 
@@ -233,7 +236,7 @@ async function main() {
     const js = readFileSync(join(SITE_DIR, "js", "script.js"), "utf8");
     const html = fillTypewriter(readFileSync(join(SITE_DIR, "index.html"), "utf8"), js);
     const content = Object.fromEntries(
-      ["experience", "projects", "awards", "gallery"].map((name) => [name, readContent(SITE_DIR, name)]),
+      ["experience", "projects", "awards", "talks", "gallery"].map((name) => [name, readContent(SITE_DIR, name)]),
     );
     const siteChunks = [
       ...chunksFromHtml(html),
