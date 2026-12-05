@@ -1112,6 +1112,59 @@ main {
   transform: scale(1.04);
 }
 
+/* Description overlay: hidden over the image until the card is hovered, tapped or focused */
+.project-media {
+  position: relative;
+}
+
+.project-desc {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.project-card.has-overlay:hover .project-desc,
+.project-card.has-overlay:focus-within .project-desc {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.project-card.has-overlay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Small hint so visitors know there is more to read */
+.project-card.has-overlay .project-body h3::after {
+  content: "hover for details";
+  display: block;
+  margin-top: 4px;
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--text-muted);
+}
+
+@media (hover: none) {
+  .project-card.has-overlay .project-body h3::after {
+    content: "tap for details";
+  }
+}
+
+.project-card.has-overlay:hover .project-body h3::after,
+.project-card.has-overlay:focus-within .project-body h3::after {
+  visibility: hidden;
+}
+
 .project-body {
   display: flex;
   flex: 1;

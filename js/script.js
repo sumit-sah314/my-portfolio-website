@@ -284,17 +284,23 @@ function renderProjects(items) {
   host.replaceChildren(
     ...items.map((item, i) => {
       const card = make("article", "project-card");
+      const body = make("div", "project-body");
+      body.append(make("h3", "", item.title));
       if (item.image) {
+        // The description sits over the image and shows on hover, or on tap/focus (tabindex) on touch screens.
+        card.classList.add("has-overlay");
+        card.tabIndex = 0;
         const figure = make("figure", "project-media");
         const img = make("img");
         img.src = asset(item.image);
         img.alt = item.imageAlt || item.title || "";
         img.loading = "lazy";
         figure.append(img);
+        if (item.description) figure.append(make("p", "project-desc", item.description));
         card.append(figure);
+      } else if (item.description) {
+        body.append(make("p", "", item.description));
       }
-      const body = make("div", "project-body");
-      body.append(make("h3", "", item.title), make("p", "", item.description));
       // "tech" is a comma-separated list, e.g. "React, Flask, Firebase".
       const tech = String(item.tech || "")
         .split(",")
