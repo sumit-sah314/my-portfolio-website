@@ -348,8 +348,14 @@ function renderAwards(items) {
         label.append(make("span", "theorem-year", item.year));
         body.append(label);
       }
-      body.append(make("h3", "", item.title), make("p", "", item.description));
+      body.append(make("h3", "", item.title));
       card.append(body);
+      if (item.description) {
+        // Shown over the whole card on hover, or on tap/focus on touch screens.
+        card.classList.add("has-overlay");
+        card.tabIndex = 0;
+        card.append(make("p", "theorem-desc", item.description));
+      }
       return card;
     })
   );

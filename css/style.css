@@ -1140,13 +1140,14 @@ main {
   pointer-events: auto;
 }
 
-.project-card.has-overlay:focus-visible {
+/* Shared by project and award cards (.has-overlay) */
+.has-overlay:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
 /* Small hint so visitors know there is more to read */
-.project-card.has-overlay .project-body h3::after {
+.has-overlay h3::after {
   content: "hover for details";
   display: block;
   margin-top: 4px;
@@ -1155,13 +1156,13 @@ main {
 }
 
 @media (hover: none) {
-  .project-card.has-overlay .project-body h3::after {
+  .has-overlay h3::after {
     content: "tap for details";
   }
 }
 
-.project-card.has-overlay:hover .project-body h3::after,
-.project-card.has-overlay:focus-within .project-body h3::after {
+.has-overlay:hover h3::after,
+.has-overlay:focus-within h3::after {
   visibility: hidden;
 }
 
@@ -1269,7 +1270,38 @@ main {
   color: var(--text-muted);
 }
 
+/* Award description: covers the whole card on hover, tap or focus */
+.theorem {
+  position: relative;
+  overflow: hidden;
+}
+
+.theorem-desc {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text-main);
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.theorem.has-overlay:hover .theorem-desc,
+.theorem.has-overlay:focus-within .theorem-desc {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
 /* End-of-proof box */
+.theorem-desc::after,
 .theorem-body p:last-child::after {
   content: " ∎";
   font-style: normal;
