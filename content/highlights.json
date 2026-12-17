@@ -1,0 +1,85 @@
+[
+  {
+    "date": "Summer 2026",
+    "kicker": "Internship",
+    "title": "Machine learning intern at Microsoft",
+    "text": "I spent summer 2026 in Redmond on the ODSP-DEEDS team, working on retrieval for Copilot: helping it find the right passage in long, complex enterprise documents, and building the evaluations that showed whether its answers got better. It was my first time shipping ML work inside a large product team.",
+    "photos": [
+      {
+        "image": "/assets/images/gallery/msft.jpg",
+        "alt": "Sumit Sah at the Microsoft sign on the Redmond campus",
+        "position": "center top"
+      },
+      {
+        "image": "/assets/images/gallery/msft_lobby.jpg",
+        "alt": "Sumit Sah working on a laptop in a Microsoft lobby",
+        "position": "center 45%"
+      },
+      {
+        "image": "/assets/images/gallery/msft_interns_wall.jpg",
+        "alt": "The Welcome Interns wall at Microsoft",
+        "position": "center 35%"
+      },
+      {
+        "image": "/assets/images/gallery/msft_bridge.jpg",
+        "alt": "Bridge on the Microsoft Redmond campus",
+        "position": "center"
+      },
+      {
+        "image": "/assets/images/projects/microsoft.jpg",
+        "alt": "Microsoft internship update",
+        "position": "center"
+      }
+    ],
+    "video": "",
+    "link": "#experience",
+    "linkLabel": "What I built"
+  },
+  {
+    "date": "2026",
+    "kicker": "Award",
+    "title": "Outstanding Undergraduate Student",
+    "text": "The Department of Mathematics' Outstanding Undergraduate Student Award, given to one student this year, for research, leading the Math Club and giving departmental talks.",
+    "photos": [
+      {
+        "image": "/assets/images/awards/award.jpg",
+        "alt": "Sumit Sah holding the Outstanding Undergraduate Student Award",
+        "position": "18% center"
+      }
+    ],
+    "video": "",
+    "link": "",
+    "linkLabel": ""
+  },
+  {
+    "date": "2026",
+    "kicker": "Conference scholar",
+    "title": "PyTorch Conference North America",
+    "text": "Attended in San Jose on a PyTorch community scholarship and met the researchers and engineers building the framework I learned from. Highlights: dinner with the AWS Trainium team talking AI accelerators, and visits to Google and NVIDIA headquarters.",
+    "photos": [
+      {
+        "image": "/assets/images/gallery/pytorch_conference.jpg",
+        "alt": "Sumit Sah with an attendee badge beside the PyTorch Conference sponsor wall",
+        "position": "20% 80%"
+      },
+      {
+        "image": "/assets/images/gallery/pytorchnight.jpeg",
+        "alt": "Sumit Sah in front of the lit-up Community Bash sign at PyTorch Conference",
+        "position": "center 55%"
+      }
+    ],
+    "video": "",
+    "link": "",
+    "linkLabel": ""
+  },
+  {
+    "date": "2023 - Present",
+    "kicker": "Teaching",
+    "title": "Intuimation",
+    "text": "My channel of visual-first math and AI explainers made with Manim: 30+ videos, 50K+ YouTube views and 1.1K+ subscribers, plus 6K+ Instagram followers and over 1M Instagram views.",
+    "photos": [],
+    "video": "/assets/images/projects/intuimation.mp4",
+    "link": "https://youtube.com/@intuimation.314",
+    "linkLabel": "Watch on YouTube"
+  }
+]

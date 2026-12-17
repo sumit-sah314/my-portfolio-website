@@ -1,26 +1,20 @@
 [
   {
     "title": "Machine Learning Engineering Intern",
-    "organization": "Microsoft (Internship) - Redmond, Washington, United States (On-site)",
+    "organization": "Microsoft, ODSP-DEEDS team · Redmond, WA",
     "dates": "May 2026 - Aug 2026",
-    "description": "Collaborated with the ODSP-DEEDS team to improve hierarchical RAG systems for stronger Copilot grounding. Evaluated diverse query sets for container summarization and semantic search, and compared flat vs hierarchical retrieval, raising Recall@K from a 68% baseline to as high as 96%."
+    "description": "Built retrieval (RAG) prototypes for Copilot over 1,600+ long documents, without a vector database.\nRaised Recall@5 from 68% to 96% over Copilot's existing vector search.\nBuilt an automated LLM-as-a-judge evaluation that helped lift answer quality from 70% to 89%."
+  },
+  {
+    "title": "Undergraduate Research Assistant",
+    "organization": "Texas State University · Advisor: Dr. Jeremiah Birrell",
+    "dates": "Apr 2025 - Present",
+    "description": "AI web agents: testing whether deceptive page designs, like a misleading cookie banner, can trick agents into the wrong click. With University of Arizona collaborators.\nBuilt the testing pipeline (Playwright + Qwen2.5-VL); a small surrogate model fooled the agent in 54 of 71 cases with about 11x fewer tries than random search.\nRobust regression: derived a simple penalized regression from optimal transport that held up best against outliers."
   },
   {
     "title": "Data Analysis & Visualization Assistant",
-    "organization": "Texas State University Libraries (Part-time) - San Marcos, Texas, United States (On-site)",
-    "dates": "Aug 2025 - May 2026",
-    "description": "Assisted students, faculty, and staff with analysis and visualization for research projects, supported DataSpace documentation and tutorials, improved metadata in TXST Dataverse, and helped run workshops and outreach activities."
-  },
-  {
-    "title": "Undergrad Research Assistant - Machine Learning",
-    "organization": "TXST Math - San Marcos, Texas, United States (On-site)",
-    "dates": "May 2025 - May 2026",
-    "description": "Focused on mathematical foundations and implementation of machine learning methods. Developed and tested optimization algorithms (Gradient Descent, SGD), built PyTorch models (fully connected, CNNs, ResNets), and designed experiments across architectures and parameter counts."
-  },
-  {
-    "title": "Academic Mentor & STEM Tutor",
-    "organization": "TRIO Programs (Part-time)",
-    "dates": "Aug 2024 - Aug 2025",
-    "description": "Provided individualized tutoring in Calculus, Physics, and Computer Science for first-generation and low-income college scholars. Served as a Summer Counselor, mentoring high school students from underserved backgrounds to strengthen college readiness and STEM interest."
+    "organization": "University Libraries, Texas State University",
+    "dates": "Sep 2025 - Present",
+    "description": "Built Python tools to clean and analyze metadata for 231 research datasets.\nTeach Python and R workshops and help students and faculty with data analysis."
   }
 ]

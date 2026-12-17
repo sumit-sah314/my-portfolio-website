@@ -4,8 +4,15 @@
 #
 # Content lives in content/*.json (each file is a list). js/script.js renders it,
 # and chatbot-worker/scripts/build-index.mjs feeds the same files to Sigma.
+# Blog posts are Markdown files in content/posts/; .github/workflows/deploy.yml turns them into pages.
 
 media:
+  - name: posts
+    label: Blog images
+    input: assets/images/posts
+    output: /assets/images/posts
+    categories: [image]
+    rename: safe
   - name: gallery
     label: Gallery photos
     input: assets/images/gallery
@@ -32,6 +39,101 @@ media:
     rename: safe
 
 content:
+  - name: posts
+    label: Blog Posts
+    type: collection
+    path: content/posts
+    format: yaml-frontmatter
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: summary
+        label: Summary (optional)
+        type: text
+        description: One or two sentences shown in the post list and link previews. Leave empty to use the first paragraph.
+      - name: image
+        label: Cover image (optional)
+        type: image
+        options:
+          media: posts
+        description: Shown on the post card and at the top of the post.
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+        description: Drafts are saved but not published.
+      - name: body
+        label: Post (Markdown)
+        type: code
+        options:
+          language: markdown
+        description: "Markdown. Math: $x^2$ inline, $$...$$ on its own lines for display. Images: upload under Media > Blog images, then write ![description](/assets/images/posts/file.jpg)."
+
+  - name: highlights
+    label: Highlights
+    type: file
+    path: content/highlights.json
+    format: json
+    list: true
+    fields:
+      - name: kicker
+        label: Label
+        type: string
+        description: Short tag above the title, e.g. "Internship", "Conference", "Award".
+      - name: date
+        label: Date
+        type: string
+        description: e.g. "Dec 2026". The first highlight is shown large; keep the newest at the top.
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: text
+        label: Text
+        type: text
+      - name: photos
+        label: Photos
+        type: object
+        list: true
+        description: One or more photos. Several become a slideshow with dots.
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            options:
+              media: gallery
+          - name: alt
+            label: Image description (for screen readers)
+            type: string
+          - name: position
+            label: Crop focus (optional)
+            type: string
+            description: e.g. "center top" or "20% 80%".
+      - name: video
+        label: Video instead of photos (optional)
+        type: string
+        description: Path to an .mp4 in the repo, e.g. "/assets/images/projects/intuimation.mp4". Plays muted on a loop.
+      - name: link
+        label: Link URL (optional)
+        type: string
+      - name: linkLabel
+        label: Link text (optional)
+        type: string
+
   - name: gallery
     label: Photo Gallery
     type: file
@@ -78,7 +180,15 @@ content:
       - name: alt
         label: Image description (for screen readers)
         type: string
-        description: Shown in the hero polaroid ("Fig. 1"). The first photo appears first.
+        description: The profile photos are a deck of flash cards; the first one is on top.
+      - name: caption
+        label: Caption (optional)
+        type: string
+        description: Shown under the card, e.g. "Microsoft, Redmond".
+      - name: position
+        label: Crop focus (optional)
+        type: string
+        description: Which part of the photo to keep when it is cropped to a portrait card, e.g. "43% center".
 
   - name: experience
     label: Experience
@@ -101,6 +211,29 @@ content:
       - name: description
         label: Description
         type: text
+        description: One point per line; several lines are shown as bullet points.
+
+  - name: leadership
+    label: Leadership and Service
+    type: file
+    path: content/leadership.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Role
+        type: string
+        required: true
+      - name: organization
+        label: Organization
+        type: string
+      - name: dates
+        label: Dates
+        type: string
+      - name: description
+        label: Description
+        type: text
+        description: One point per line; several lines are shown as bullet points.
 
   - name: projects
     label: Projects
@@ -124,6 +257,21 @@ content:
       - name: description
         label: Description
         type: text
+      - name: imagePosition
+        label: Image focus (optional)
+        type: string
+        description: The part of the image to keep in view, e.g. "center top" or "50% 20%".
+      - name: imageCredit
+        label: Image credit (for images you didn't make)
+        type: string
+        description: 'e.g. "Image: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons"'
+      - name: imageCreditUrl
+        label: Image credit link
+        type: string
+      - name: cover
+        label: Cover text (when there is no image)
+        type: string
+        description: A short formula or result shown in place of an image, e.g. "y = σ(Wx + b)".
       - name: tech
         label: Built with
         type: string
@@ -167,17 +315,29 @@ content:
         label: Crop focus (optional)
         type: string
         description: e.g. "center 68%". Leave empty for the center.
+      - name: imageCredit
+        label: Image credit (for images you didn't take)
+        type: string
+        description: 'e.g. "Image: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons"'
+      - name: imageCreditUrl
+        label: Image credit link
+        type: string
       - name: description
         label: Description
         type: text
 
   - name: talks
-    label: Invited Talks
+    label: Talks and Publications
     type: file
     path: content/talks.json
     format: json
     list: true
     fields:
+      - name: kind
+        label: Type
+        type: select
+        options:
+          values: [Talk, Workshop, Poster, Paper]
       - name: title
         label: Talk title
         type: string
@@ -194,5 +354,10 @@ content:
         label: Description (optional)
         type: text
       - name: link
-        label: Slides or recording URL (optional)
+        label: Slides, recording or paper URL (optional)
         type: string
+      - name: image
+        label: Photo (optional)
+        type: image
+        options:
+          media: projects

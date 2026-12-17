@@ -1,52 +1,99 @@
 [
   {
-    "title": "Machine Learning Research",
+    "title": "Robust Regression with Optimal Transport",
     "image": "/assets/images/projects/ml_research.jpeg",
-    "imageAlt": "Machine learning research project visual",
-    "description": "Researching optimal transport-based distributionally robust optimization (OT-DRO) for robust regression, adapting robust training ideas from deep learning to classical regression and benchmarking against OLS, ridge, and lasso under noise, outliers, distribution shift, and sparsity. The poster shown here was presented at the Texas State undergraduate research conference.",
-    "tech": "Python, PyTorch, Optimal Transport",
+    "imageAlt": "Sumit Sah beside his research poster at the Texas State undergraduate research conference",
+    "description": "Derived a robust regression from optimal transport duality that reduces to a simple penalized regression, then benchmarked it against OLS, ridge and lasso. It was the most robust to outliers; lasso stayed stronger on sparse problems. Presented as a poster in April 2026.",
+    "tech": "Python, CVXPY, Optimal Transport",
     "links": [
       {
-        "label": "View ML Learning Journey on GitHub",
+        "label": "Code on GitHub",
         "url": "https://github.com/sumit-sah314/my-ml-learning-journey"
       }
     ]
   },
   {
-    "title": "Intuimation (YouTube Channel)",
-    "image": "/assets/images/projects/yt_channel.png",
-    "imageAlt": "Intuimation YouTube channel visual",
-    "description": "I create visual-first educational videos using Manim to make mathematics, physics, and computer science concepts intuitive, engaging, and easier to understand. Feel free to DM for collaboration!",
-    "tech": "Manim, Python",
+    "title": "Neural Networks from Scratch",
+    "image": "/assets/images/projects/nn_from_scratch.png",
+    "imageAlt": "Diagram of a neural network with input, hidden and output layers",
+    "description": "Built MLPs, CNNs (im2col convolution) and four optimizers from scratch in NumPy, matching PyTorch's best test accuracy within 0.2 percentage points. Profiled speed, memory and FLOPs on Apple M4: about 80% of CNN runtime went to moving data, not arithmetic.",
+    "tech": "Python, NumPy, PyTorch",
     "links": [
       {
-        "label": "Visit Intuimation on YouTube",
-        "url": "https://youtube.com/@intuimation.314"
+        "label": "Code on GitHub",
+        "url": "https://github.com/sumit-sah314/nn-from-scratch"
       }
-    ]
+    ],
+    "imageCredit": "Image: Glosser.ca, CC BY-SA 3.0, via Wikimedia Commons",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Colored_neural_network.svg"
   },
   {
-    "title": "AI Study Tool (SWE Class Project)",
+    "title": "Optimizers on a Nonconvex Loss Landscape",
+    "image": "/assets/images/projects/optimizers.png",
+    "imageAlt": "Gradient descent steps crossing the contour lines of a loss surface",
+    "description": "Compared SGD, Adam and RMSprop from easy, medium and flat-region starts on a 2-D nonconvex surface. From the flat region only Adam and RMSprop reached the global minimum within 10,000 iterations; started near a local minimum, all three got trapped. Course project, Sep 2026.",
+    "tech": "Python, NumPy, Matplotlib",
+    "links": [],
+    "imageCredit": "Image: Zerodamage, public domain, via Wikimedia Commons",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Gradient_descent.svg"
+  },
+  {
+    "title": "AI Study Tool",
     "image": "/assets/images/projects/ai_study_tool.png",
     "imageAlt": "AI Study Tool project visual",
-    "description": "Built an AI-powered study assistant for software engineering coursework with quiz generation based on notes, progress tracking through charts, weak-topic detection, quiz history retrieval, and visual analytics. Also supported viewing past quiz attempts, reviewing previous answers, and retaking quizzes to reinforce learning.",
+    "description": "A study assistant built for a software engineering class: it writes quizzes from your notes, finds your weak topics, and charts progress over time, with past attempts saved to review and retake.",
     "tech": "React, Flask, Firebase, OpenAI API, Qdrant",
     "links": [
       {
-        "label": "View AI Study Tool on GitHub",
+        "label": "Code on GitHub",
         "url": "https://github.com/sumit-sah314/ai-study-tool-repository"
       }
     ]
   },
   {
+    "title": "Health Analysis with LLMs",
+    "image": "/assets/images/projects/health_analysis.jpg",
+    "imageAlt": "A blood sample tube held over a printed blood count report",
+    "description": "Paste a blood report and a two-step Gemini workflow first extracts every value and flags it HIGH, LOW or NORMAL against the report's own reference ranges, then writes a plain-language summary and a diet plan. Part of my agentic AI tutorials with LangChain, alongside a vision agent evaluated with LangSmith. Educational demo, not medical advice.",
+    "tech": "Python, LangChain, Gemini, Streamlit",
+    "links": [
+      {
+        "label": "Live app",
+        "url": "https://tutorial-agentic-ai-cfd556btclcas2nnve8xza.streamlit.app/"
+      },
+      {
+        "label": "Code on GitHub",
+        "url": "https://github.com/sumit-sah314/tutorial-agentic-ai"
+      }
+    ],
+    "imageCredit": "Image: SpicyMilkBoy, CC BY-SA 4.0, via Wikimedia Commons",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Complete_blood_count_and_differential.jpg",
+    "imagePosition": "center 8%"
+  },
+  {
+    "title": "Semantic Segmentation with U-Net",
+    "image": "/assets/images/projects/unet.png",
+    "imageAlt": "Diagram of the U-Net encoder-decoder architecture",
+    "description": "Trained a ResNet18-based U-Net on Oxford-IIIT Pet (7,349 images); a 10-trial Optuna search raised validation IoU from 0.903 to 0.939 (0.941 on the held-out test set). Found missing labels during error analysis, wrote a script to flag them, and reported them to the dataset authors.",
+    "tech": "PyTorch Lightning, Optuna",
+    "links": [
+      {
+        "label": "Notebook",
+        "url": "https://github.com/sumit-sah314/intro-to-comp-vision/blob/main/semantic-segmentation.ipynb"
+      }
+    ],
+    "imageCredit": "Image: Mehrdad Yazdani, CC BY-SA 4.0, via Wikimedia Commons",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Example_architecture_of_U-Net_for_producing_k_256-by-256_image_masks_for_a_256-by-256_RGB_image.png"
+  },
+  {
     "title": "RMF Bias Analysis",
     "image": "/assets/images/projects/datathon.jpg",
     "imageAlt": "RMF Bias Analysis datathon project visual",
-    "description": "TXST Datathon 2025 (3rd Place): analyzed 20K+ RateMyProfessor reviews using Python, Pandas, and Matplotlib to identify bias in grading leniency, sampling, and review extremity. Created 5+ visualizations and presented actionable recommendations to improve fairness in student evaluations. Placed 3rd of 10 teams.",
+    "description": "Analyzed 20K+ RateMyProfessor reviews for bias in grading leniency, sampling and review extremity, and turned the findings into recommendations for fairer student evaluations. Built for TXST Datathon 2025.",
     "tech": "Python, Pandas, Matplotlib",
     "links": [
       {
-        "label": "View RMF Bias Analysis on GitHub",
+        "label": "Code on GitHub",
         "url": "https://github.com/sumit-sah314/professor-rating-bias-analysis"
       }
     ]
@@ -55,15 +102,15 @@
     "title": "Credit Risk Modeling",
     "image": "/assets/images/projects/credit-risk.png",
     "imageAlt": "Credit Risk Modeling project visual",
-    "description": "Built and evaluated classification models to predict credit default risk, including Logistic Regression, Random Forest, and XGBoost. The workflow includes EDA, class-imbalance handling (SMOTE and undersampling), and evaluation with ROC AUC, confusion matrix, precision, recall, and F1 score.",
-    "tech": "Python, XGBoost, SMOTE, Streamlit",
+    "description": "Predicts credit default with logistic regression, random forest and XGBoost, handling class imbalance with SMOTE and undersampling, and compares the models on ROC AUC, precision, recall and F1. Deployed as a Streamlit app.",
+    "tech": "Python, scikit-learn, XGBoost, Streamlit",
     "links": [
       {
-        "label": "View Credit Risk Modeling on GitHub",
+        "label": "Code on GitHub",
         "url": "https://github.com/sumit-sah314/credit-risk-modeling"
       },
       {
-        "label": "Open Live Streamlit App",
+        "label": "Live app",
         "url": "https://credit-risk-modeling-zcog5pbrc3gshwhu2u35bp.streamlit.app/"
       }
     ]

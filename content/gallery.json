@@ -1,5 +1,19 @@
 [
   {
+    "image": "/assets/images/gallery/msft_lobby.jpg",
+    "alt": "Sumit Sah working on a sticker-covered laptop on a leather couch in a Microsoft lobby.",
+    "location": "Microsoft, Redmond",
+    "caption": "Heads down in a Microsoft lobby during my internship.",
+    "imagePosition": "center 45%"
+  },
+  {
+    "image": "/assets/images/gallery/msft_interns_wall.jpg",
+    "alt": "A wall of welcome cards for every Microsoft intern under a 'Welcome Interns' banner.",
+    "location": "Microsoft, Redmond",
+    "caption": "The 'Welcome Interns' wall, with a card for every intern in the cohort, mine among them.",
+    "imagePosition": "center 40%"
+  },
+  {
     "image": "/assets/images/gallery/pytorch_conference.jpg",
     "alt": "Sumit Sah beside the PyTorch Conference North America 2026 sponsor wall.",
     "location": "PyTorch Conference, Silicon Valley",

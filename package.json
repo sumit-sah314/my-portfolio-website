@@ -1,0 +1,15 @@
+{
+  "name": "sumit-sah-site",
+  "private": true,
+  "type": "module",
+  "description": "Builds the blog: content/posts/*.md -> blog/*.html, blog/feed.xml and content/posts.json.",
+  "scripts": {
+    "blog": "node scripts/build-blog.mjs",
+    "blog:drafts": "node scripts/build-blog.mjs --drafts"
+  },
+  "devDependencies": {
+    "katex": "^0.19.1",
+    "marked": "^18.4.2",
+    "yaml": "^2.9.1"
+  }
+}

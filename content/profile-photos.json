@@ -1,10 +1,20 @@
 [
   {
     "image": "/assets/images/profile/profile.jpg",
-    "alt": "Sumit Sah portrait."
+    "alt": "Sumit Sah portrait.",
+    "caption": "",
+    "position": ""
   },
   {
     "image": "/assets/images/profile/microsoft_night.jpg",
-    "alt": "Sumit Sah at Microsoft campus at night."
+    "alt": "Sumit Sah at Microsoft campus at night.",
+    "caption": "Microsoft, Redmond",
+    "position": "43% center"
+  },
+  {
+    "image": "/assets/images/gallery/pytorch_conf.png",
+    "alt": "Sumit Sah wearing his attendee badge in front of the PyTorch Conference sponsor wall.",
+    "caption": "PyTorch Conference, San Jose",
+    "position": "center 30%"
   }
 ]

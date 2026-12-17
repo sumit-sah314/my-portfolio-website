@@ -5,31 +5,7 @@
     "image": "/assets/images/awards/outstanding.jpg",
     "imageAlt": "Outstanding Undergraduate Student Award photo",
     "imagePosition": "80% 24%",
-    "description": "Recognized by the TXST Mathematics Department for academic achievement, contributions to the department, serving as President of the Math Club, and delivering departmental talks."
-  },
-  {
-    "title": "MAA Math Bowl 2nd Runner-Up (Team TXST)",
-    "year": "2026",
-    "image": "/assets/images/awards/math_bowl.jpeg",
-    "imageAlt": "MAA Math Bowl second runner-up team award",
-    "imagePosition": "",
-    "description": "MAA Math Bowl (Second Runner-Up): Represented Texas State University at the 105th Annual Mathematical Association of America Regional Conference at Baylor University and competed against 25 teams."
-  },
-  {
-    "title": "Dean's / President's List",
-    "year": "Multiple Semesters",
-    "image": "/assets/images/awards/deanslist.png",
-    "imageAlt": "Dean's List recognition visual",
-    "imagePosition": "",
-    "description": "Recognized for outstanding academic performance at Texas State University by being named to the Dean's List. Achieved a perfect 4.0/4.0 GPA in multiple semesters, placing among the top students for academic excellence."
-  },
-  {
-    "title": "RMF Bias Analysis Recognition",
-    "year": "2026",
-    "image": "/assets/images/awards/rmf_bias.jpg",
-    "imageAlt": "RMF Bias Analysis Recognition",
-    "imagePosition": "",
-    "description": "Recognized for presenting and analyzing bias-focused RMF results with clear methodology and communication."
+    "description": "Sole recipient, Department of Mathematics: for research, datathon work, leading the Math Club and giving departmental talks."
   },
   {
     "title": "President's Honor Scholarship",
@@ -37,30 +13,74 @@
     "image": "/assets/images/awards/presidents-honor.jpg",
     "imageAlt": "President's Honor Scholarship recognition",
     "imagePosition": "",
-    "description": "Issued by Texas State University in recognition of outstanding academic credentials. The scholarship provides $48,000 over four years."
+    "description": "Texas State University merit award of $48,000 over four years."
   },
   {
-    "title": "Calculus Bee Champion (TXST)",
+    "title": "Merry Kone FitzPatrick Endowed Scholarship",
+    "year": "",
+    "image": "/assets/images/awards/old_main.jpg",
+    "imageAlt": "Old Main, the red-roofed historic building at Texas State University",
+    "imagePosition": "center 40%",
+    "description": "$4,000 per year from the Honors College.",
+    "imageCredit": "Image: Liveon001 (Travis Witt), CC BY-SA 3.0, via Wikimedia Commons",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Old_Main_Txstate.JPG"
+  },
+  {
+    "title": "Honors College Undergraduate Research Fellowship",
+    "year": "",
+    "image": "/assets/images/awards/derrick_hall.jpg",
+    "imageAlt": "Derrick Hall, home of the Department of Mathematics at Texas State University",
+    "imagePosition": "center 30%",
+    "description": "$1,000 to fund the AI web agent research.",
+    "imageCredit": "Image: Diotime, CC BY-SA 4.0, via Wikimedia Commons",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Derrick_Hall_and_Alkek_Library_-_TSU_San_Marcos.jpg"
+  },
+  {
+    "title": "MAA Texas Section Calculus Bowl: 3rd place",
+    "year": "2026",
+    "image": "/assets/images/awards/math_bowl.jpeg",
+    "imageAlt": "MAA Math Bowl second runner-up team award",
+    "imagePosition": "",
+    "description": "Represented Texas State at the 105th MAA Texas Section meeting at Baylor University, placing third among 25 university teams across Texas."
+  },
+  {
+    "title": "TXST Datathon 2025: 2nd runner-up",
+    "year": "2025",
+    "image": "/assets/images/awards/rmf_bias.jpg",
+    "imageAlt": "RMF Bias Analysis Recognition",
+    "imagePosition": "",
+    "description": "Third of 10 teams for an analysis of grading bias in 20K+ RateMyProfessor reviews (see the RMF Bias Analysis project)."
+  },
+  {
+    "title": "Integration Bee Champion",
     "year": "2024",
     "image": "/assets/images/awards/calcbee.jpeg",
     "imageAlt": "Calculus Bee Champion at Texas State University",
     "imagePosition": "",
-    "description": "Won the Texas State University Calculus Bee through fast and accurate problem solving."
+    "description": "Won Texas State University's Integration Bee."
   },
   {
-    "title": "Named BOSS Scholar",
+    "title": "President's List",
+    "year": "5 semesters",
+    "image": "/assets/images/awards/deanslist.png",
+    "imageAlt": "Dean's List recognition visual",
+    "imagePosition": "",
+    "description": "Named to Texas State University's President's List in five semesters."
+  },
+  {
+    "title": "BOSS Scholar",
     "year": "2025 - 2026",
     "image": "/assets/images/awards/boss.jpg",
     "imageAlt": "BOSS honorable scholarships recognition",
     "imagePosition": "",
-    "description": "Recipient of multiple scholarships, including the Lullene and Anderson Family Association Scholarship, Merry Kontz Honors College Scholarship, Student Government Scholarship, and Department of Mathematics Scholarship."
+    "description": "Scholarships including the Lullene and Anderson Family Association Scholarship, Student Government Scholarship and Department of Mathematics Scholarship."
   },
   {
-    "title": "Award Nominations",
+    "title": "Award nominations",
     "year": "2026",
     "image": "/assets/images/awards/nominations.jpeg",
     "imageAlt": "Academic award nominations recognition",
     "imagePosition": "center 68%",
-    "description": "Nominated for Rising Star Student Employee and the TSUS Regents Scholar Award in recognition of academic leadership, service, and student impact."
+    "description": "Nominated for the Rising Star Award and the TSUS Regents' Award."
   }
 ]

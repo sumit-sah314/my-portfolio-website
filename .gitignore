@@ -1,0 +1,5 @@
+node_modules/
+
+# Built by scripts/build-blog.mjs (npm run blog); the deploy workflow builds them on every push.
+blog/
+content/posts.json

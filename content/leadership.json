@@ -1,0 +1,38 @@
+[
+  {
+    "title": "President, Math Club",
+    "organization": "Texas State University",
+    "dates": "2025 - Present",
+    "description": "Lead a 100+ member organization with a six-member officer team; organize faculty and AI talks, workshops, problem-solving nights, the Calculus Bee, Pi Day and university visits."
+  },
+  {
+    "title": "Tech Lead, Google Developer Groups on Campus",
+    "organization": "Texas State University",
+    "dates": "2025 - Present",
+    "description": "Lead workshops on software engineering, AI/ML and developer tools, and mentor peers on their projects."
+  },
+  {
+    "title": "STEM Tutor",
+    "organization": "TRIO and Veterans Upward Bound, Texas State University",
+    "dates": "2024 - 2025",
+    "description": "Tutored first-generation college students and veterans in math and science."
+  },
+  {
+    "title": "Volunteer, GIS Day: Discovering GeoAI in the World of GIS",
+    "organization": "Alkek Library, Texas State University",
+    "dates": "Nov 2026",
+    "description": "Supported a day-long GIS and GeoAI event with a TACC keynote, vendor exhibitions and a career panel."
+  },
+  {
+    "title": "Volunteer, Julia Robinson Mathematics Festival",
+    "organization": "San Marcos Public Library, with SIAM at Texas State",
+    "dates": "Apr 2026",
+    "description": "Helped run a hands-on math festival that brings K-12 students together around problem-solving puzzles and games."
+  },
+  {
+    "title": "Member, SIAM, IEEE and ACM",
+    "organization": "Professional societies",
+    "dates": "",
+    "description": "Attend networking events and workshops on AI, computer science and mathematics."
+  }
+]

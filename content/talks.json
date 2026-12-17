@@ -1,30 +1,56 @@
 [
   {
+    "kind": "Talk",
     "title": "Connecting the Dots: The Math You Need for Careers in AI, ML & Software Engineering",
     "venue": "Google Developer Groups on Campus, Texas State University",
     "date": "Oct 2026",
-    "description": "Covered the math behind AI systems and lessons from my Microsoft internship.",
-    "link": ""
+    "description": "The math behind AI systems, and lessons from my Microsoft internship.",
+    "link": "",
+    "image": ""
   },
   {
+    "kind": "Workshop",
     "title": "Data Analysis and Visualization in Python",
     "venue": "DataSpace, University Libraries, Texas State University",
     "date": "Sep 2026",
     "description": "",
-    "link": ""
+    "link": "",
+    "image": ""
   },
   {
+    "kind": "Poster",
+    "title": "Optimal Transport-Based Robust Regression",
+    "venue": "Texas State Undergraduate Research Conference",
+    "date": "Apr 2026",
+    "description": "",
+    "link": "",
+    "image": ""
+  },
+  {
+    "kind": "Talk",
     "title": "Robust Training using Optimal Transport",
     "venue": "DEAM Seminar, Department of Mathematics, Texas State University",
     "date": "Apr 2026",
     "description": "",
-    "link": ""
+    "link": "",
+    "image": ""
   },
   {
+    "kind": "Talk",
     "title": "A Beautiful Piece of Math: From Vector Addition Puzzle to Euler's Formula",
     "venue": "Talk Math 2 Me, Texas State University",
     "date": "Mar 2025",
     "description": "",
-    "link": ""
+    "link": "",
+    "image": ""
+  },
+  {
+    "kind": "Paper",
+    "title": "Recurring Polygons Theorem: To Study Reoccurrence of Polygons on Drawing Perpendicular Lines to Each Side Passing Through Vertices and Find Their Dimensions",
+    "venue": "International Journal of Multidisciplinary and Current Educational Research, 4(1), 164-167. Sole author.",
+    "date": "2022",
+    "description": "",
+    "link": "https://www.ijmcer.com/wp-content/uploads/2022/01/IJMCER_S0410164167.pdf",
+    "image": ""
   }
 ]
