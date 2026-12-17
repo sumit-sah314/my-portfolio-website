@@ -10,9 +10,21 @@
   const SUGGESTIONS = [
     "What did Sumit work on at Microsoft?",
     "What research has Sumit done?",
-    "What awards has Sumit won?",
-    "How can I contact Sumit?",
+    "Take me to the projects",
+    "Help me email Sumit about a role",
   ];
+  const SECTION_NAMES = {
+    about: "Top of the page",
+    highlights: "Highlights",
+    experience: "Experience",
+    education: "Education",
+    projects: "Projects",
+    awards: "Awards",
+    talks: "Talks",
+    leadership: "Leadership",
+    photos: "Photos",
+    contact: "Contact",
+  };
 
   const configured = document.querySelector('meta[name="chatbot-endpoint"]')?.content.trim() || "";
   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -38,8 +50,12 @@
   toggle.setAttribute("aria-controls", "chatbot-panel");
   toggle.setAttribute("aria-label", `Chat with ${BOT_NAME}`);
   toggle.innerHTML =
-    '<span class="chatbot-orb" aria-hidden="true">Σ</span>' +
-    `<span class="chatbot-toggle-label">Ask ${BOT_NAME}</span>`;
+    '<span class="chatbot-orb" aria-hidden="true"><span class="chatbot-orb-sigma">Σ</span>' +
+    '<svg class="chatbot-orb-close" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>' +
+    '<span class="chatbot-toggle-label">' +
+    `<span class="chatbot-toggle-title">Ask ${BOT_NAME}</span>` +
+    '<span class="chatbot-toggle-sub">AI about Sumit</span>' +
+    "</span>";
 
   const panel = el("section", "chatbot-panel");
   panel.id = "chatbot-panel";
@@ -94,7 +110,7 @@
   const input = el("input", "chatbot-input");
   input.type = "text";
   input.maxLength = MAX_CHARS;
-  input.placeholder = `Ask about Sumit's work, research, awards…`;
+  input.placeholder = "Ask about Sumit, or say “take me to…”";
   input.setAttribute("aria-label", "Your question");
   input.autocomplete = "off";
   const send = el("button", "chatbot-send");
@@ -123,6 +139,7 @@
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-label", open ? `Close ${BOT_NAME}` : `Chat with ${BOT_NAME}`);
     if (open) input.focus();
     else toggle.focus();
   }
@@ -175,6 +192,81 @@
     return bubble;
   }
 
+  // ---------- Actions Sigma can take on the page ----------
+
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // On phones the chat covers the whole screen, so it has to close for the visitor to see the page.
+  const chatCoversPage = () => window.matchMedia("(max-width: 520px)").matches;
+
+  function goToSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (chatCoversPage()) setOpen(false);
+    target.scrollIntoView({ behavior: reduceMotion() ? "instant" : "smooth", block: "start" });
+    target.classList.remove("sigma-pointed");
+    void target.offsetWidth; // restart the highlight animation
+    target.classList.add("sigma-pointed");
+    setTimeout(() => target.classList.remove("sigma-pointed"), 2200);
+  }
+
+  function setTheme(theme) {
+    const button = document.querySelector(`#theme-switch button[data-theme="${theme}"]`);
+    if (button) button.click();
+  }
+
+  function actionButton(label, onClick) {
+    const button = el("button", "chatbot-action", label);
+    button.type = "button";
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  function emailCard(action) {
+    const card = el("div", "chatbot-email");
+    card.append(el("p", "chatbot-email-label", "Email draft"));
+    const meta = el("dl", "chatbot-email-meta");
+    meta.append(el("dt", "", "To"), el("dd", "", action.to), el("dt", "", "Subject"), el("dd", "", action.subject));
+    card.append(meta, el("p", "chatbot-email-body", action.body));
+    const buttons = el("div", "chatbot-actions-row");
+    const open = el("a", "chatbot-action chatbot-action-primary", "Open in email app");
+    open.href = `mailto:${action.to}?subject=${encodeURIComponent(action.subject)}&body=${encodeURIComponent(action.body)}`;
+    const copy = actionButton("Copy", async () => {
+      try {
+        await navigator.clipboard.writeText(`Subject: ${action.subject}\n\n${action.body}`);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Couldn't copy";
+      }
+      setTimeout(() => (copy.textContent = "Copy"), 1800);
+    });
+    buttons.append(open, copy);
+    card.append(buttons);
+    return card;
+  }
+
+  // Carries out what the Worker asked for and leaves a button in the reply to do it again.
+  function runActions(actions, bubble) {
+    const row = el("div", "chatbot-actions-row");
+    for (const action of actions) {
+      if (action.type === "navigate" && SECTION_NAMES[action.section]) {
+        row.append(actionButton(`Go to ${SECTION_NAMES[action.section]} ↓`, () => goToSection(action.section)));
+        goToSection(action.section);
+      } else if (action.type === "theme" && typeof action.theme === "string") {
+        setTheme(action.theme);
+      } else if (action.type === "link" && typeof action.url === "string") {
+        const a = el("a", "chatbot-action", `${action.label} ↗`);
+        a.href = action.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        row.append(a);
+      } else if (action.type === "email" && action.to && action.subject && action.body) {
+        bubble.append(emailCard(action));
+      }
+    }
+    if (row.childElementCount) bubble.append(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function setBusy(value) {
     busy = value;
     input.disabled = value;
@@ -211,7 +303,8 @@
         return;
       }
 
-      addMessage("assistant", data.answer, data.sources);
+      const bubble = addMessage("assistant", data.answer, data.sources);
+      runActions(Array.isArray(data.actions) ? data.actions : [], bubble);
       history.push({ role: "user", text }, { role: "assistant", text: data.answer });
     } catch {
       typingRow.remove();

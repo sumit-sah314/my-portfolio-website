@@ -81,10 +81,10 @@ test("chunksFromHtml makes one chunk per card with its own caption", () => {
   assert.doesNotMatch(chunks[0].text, /Caption B|1 \/ 2/);
 });
 
-test("fillTypewriter copies the typed greeting into the hero", () => {
-  const html = '<h2>Hi, I\'m <span id="typewriter-name"></span><span class="tw-cursor">|</span></h2>';
-  const js = 'const nameText = "Sumit Sah.";\nconst lineText = "Hello.";';
-  assert.equal(htmlToText(fillTypewriter(html, js)), "Hi, I'm Sumit Sah.");
+test("fillTypewriter copies the typed greeting and phrases into the About section", () => {
+  const html = '<section class="intro" id="about"><p>Bio.</p></section>';
+  const js = 'const TYPED_NAME = "Hi, I\'m Sumit Sah.";\nconst TYPED_PHRASES = [\n  "I work on ML.",\n  "I make \\"videos\\".",\n];';
+  assert.equal(htmlToText(fillTypewriter(html, js)), 'Hi, I\'m Sumit Sah. I work on ML. I make "videos".\nBio.');
 });
 
 test("contactChunk shows the email address and skips in-page links", () => {

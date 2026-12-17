@@ -4,7 +4,7 @@
 // Sources:
 //   - knowledge/*.md            your resume and notes (one chunk per "## " heading)
 //   - ../index.html             website sections written in the page (intro, about, featured, contact)
-//   - ../content/*.json         experience, projects, awards, talks, gallery (edited through Pages CMS)
+//   - ../content/*.json         experience, leadership, projects, awards, talks, gallery (edited through Pages CMS)
 //
 // Usage:
 //   npm run build-index                   embed with Gemini and write src/knowledge.json
@@ -81,16 +81,17 @@ function splitLong(text) {
 // ---------- Chunk sources ----------
 
 /**
- * The hero greeting is typed out by js/script.js, so the HTML spans are empty.
- * Copy that text in so the intro chunk says who the site is about.
+ * The cover greeting and its rotating phrases are typed out by js/script.js and sit outside
+ * any <section>. Copy them into the top of the About section so the intro chunk has them.
  */
 export function fillTypewriter(html, js) {
-  const name = js.match(/const nameText = "((?:[^"\\]|\\.)*)"/)?.[1] ?? "";
-  const line = js.match(/const lineText = "((?:[^"\\]|\\.)*)"/)?.[1] ?? "";
-  return html
-    .replace(/<span class="tw-cursor">\|<\/span>/g, "")
-    .replace(/(<span id="typewriter-name">)(<\/span>)/, `$1${name}$2`)
-    .replace(/(<span id="typewriter-line">)(<\/span>)/, `$1${line}$2`);
+  const unquote = (s) => s.replace(/\\(.)/g, "$1");
+  const name = unquote(js.match(/const TYPED_NAME = "((?:[^"\\]|\\.)*)"/)?.[1] ?? "");
+  const list = js.match(/const TYPED_PHRASES = \[([\s\S]*?)\]/)?.[1] ?? "";
+  const phrases = [...list.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => unquote(m[1]));
+  const text = [name, ...phrases].filter(Boolean).join(" ");
+  if (!text) return html;
+  return html.replace(/(<section\b[^>]*\bid="about"[^>]*>)/i, `$1<p>${text}</p>`);
 }
 
 /** One chunk per card (<article> or .card) in each <section>, plus the section's own intro text. */
@@ -105,8 +106,11 @@ export function chunksFromHtml(html) {
     // The gallery is filled in by JavaScript; its captions come from chunksFromGallery instead.
     if (id === "gallery") continue;
 
-    if (id === "home") {
-      const text = htmlToText(body.replace(/<div class="hero-symbols"[\s\S]*?<\/div>/i, ""));
+    if (id === "home" || id === "about") {
+      // Drop the photo deck and the decorative per-theme figures.
+      const text = htmlToText(
+        body.replace(/<div class="hero-symbols"[\s\S]*?<\/div>/i, "").replace(/<div class="intro-side"[\s\S]*$/i, ""),
+      );
       if (text) chunks.push({ id: "home", section: "Introduction", title: "Introduction: Sumit Sah", text });
       continue;
     }
@@ -159,7 +163,7 @@ export function chunksFromGallery(photos) {
 }
 
 /** One chunk per item in content/experience.json, projects.json and awards.json. */
-export function chunksFromContent({ experience = [], projects = [], awards = [], talks = [] }) {
+export function chunksFromContent({ experience = [], leadership = [], projects = [], awards = [], talks = [] }) {
   const chunks = [];
   const add = (key, section, items, toText) => {
     items.forEach((item, i) => {
@@ -172,14 +176,17 @@ export function chunksFromContent({ experience = [], projects = [], awards = [],
   add("experience", "Experience", experience, (e) =>
     [e.title, e.organization, e.dates, e.description].filter(Boolean).join("\n"),
   );
+  add("leadership", "Leadership and Service", leadership, (e) =>
+    [e.title, e.organization, e.dates, e.description].filter(Boolean).join("\n"),
+  );
   add("projects", "Projects", projects, (p) =>
     [p.title, p.description, p.tech && `Built with: ${p.tech}`, ...(p.links || []).filter((l) => l?.url).map((l) => `${l.label || "Link"}: ${l.url}`)]
       .filter(Boolean)
       .join("\n"),
   );
   add("awards", "Awards and Honors", awards, (a) => [a.title, a.year, a.description].filter(Boolean).join("\n"));
-  add("talks", "Invited Talks", talks, (t) =>
-    [`Invited talk: "${t.title}"`, t.venue, t.date, t.description, t.link && `Link: ${t.link}`].filter(Boolean).join("\n"),
+  add("talks", "Talks and Publications", talks, (t) =>
+    [`${t.kind || "Talk"}: "${t.title}"`, t.venue, t.date, t.description, t.link && `Link: ${t.link}`].filter(Boolean).join("\n"),
   );
   return chunks;
 }
@@ -236,7 +243,7 @@ async function main() {
     const js = readFileSync(join(SITE_DIR, "js", "script.js"), "utf8");
     const html = fillTypewriter(readFileSync(join(SITE_DIR, "index.html"), "utf8"), js);
     const content = Object.fromEntries(
-      ["experience", "projects", "awards", "talks", "gallery"].map((name) => [name, readContent(SITE_DIR, name)]),
+      ["experience", "leadership", "projects", "awards", "talks", "gallery"].map((name) => [name, readContent(SITE_DIR, name)]),
     );
     const siteChunks = [
       ...chunksFromHtml(html),

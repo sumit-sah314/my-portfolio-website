@@ -9,6 +9,20 @@ ALLOWED_ORIGINS = "https://sumit-sah314.github.io,http://localhost:8000,http://1
 GEMINI_CHAT_MODEL = "gemini-3.5-flash-lite"
 GEMINI_EMBED_MODEL = "gemini-embedding-001"
 
+# The chat model: an open-weight model on an OpenAI-compatible API, with tools (scroll the site,
+# draft an email, show a link, switch the theme, search). Used when the LLM_API_KEY secret is set;
+# otherwise the Worker falls back to Gemini above.
+#   Groq (default):    LLM_BASE_URL = "https://api.groq.com/openai/v1"   key from console.groq.com/keys
+#   Hugging Face:      LLM_BASE_URL = "https://router.huggingface.co/v1"  key from huggingface.co/settings/tokens
+# The model id is the same Hugging Face id on both.
+LLM_BASE_URL = "https://api.groq.com/openai/v1"
+LLM_MODEL = "openai/gpt-oss-120b"
+# Tried in order when the model above hits its rate limit (on Groq's free tier each model has its own
+# allowance: about 8,000 tokens/minute and 100 requests/day). When all are limited, Gemini answers.
+LLM_FALLBACK_MODELS = "openai/gpt-oss-20b"
+# How long gpt-oss thinks before answering: low, medium or high. Empty for models without this option.
+LLM_REASONING_EFFORT = "low"
+
 # Per-visitor limit so one person (or script) can't use up the free Gemini quota.
 [[ratelimits]]
 name = "RATE_LIMITER"
@@ -18,4 +32,6 @@ namespace_id = "1001"
   limit = 10
   period = 60
 
-# The API key is NOT stored here. Set it once with:  npx wrangler secret put GEMINI_API_KEY
+# The API keys are NOT stored here. Set them once with:
+#   npx wrangler secret put GEMINI_API_KEY   (embeddings, and the fallback chat model)
+#   npx wrangler secret put LLM_API_KEY      (Groq or Hugging Face key for the chat model)

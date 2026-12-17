@@ -1,15 +1,18 @@
 # Portfolio RAG chatbot
 
-The "Ask about Sumit" chat bubble on the site. Visitors ask questions; the bot answers using only your website and the files in `knowledge/` (your resume, plus anything you add), via Google Gemini's free tier.
+"Sigma", the chat on the site. Visitors ask questions and the bot answers using only your website and the files in `knowledge/` (your resume, plus anything you add). It is also an agent: it can scroll the site to a section ("take me to the projects"), draft an email to you for the visitor to send from their own email app, show a link (resume, blog, GitHub, LinkedIn, YouTube), switch the site's theme, and search the knowledge base again when the first search missed.
 
 ```
 Browser (js/chatbot.js)  ──POST /chat──▶  Cloudflare Worker (src/index.js)
                                             1. embed the question        (Gemini embeddings)
                                             2. find the 8 closest chunks (src/knowledge.json)
-                                            3. answer from those chunks  (gemini-3.5-flash-lite)
+                                            3. agent loop (src/agent.js): openai/gpt-oss-120b on Groq,
+                                               with tools from src/tools.js
+                         ◀── {answer, sources, actions} ──
+the widget runs the actions: scroll, email draft card, link button, theme switch
 ```
 
-The Gemini API key lives only in the Worker as a secret. It is never in the site's code.
+The chat model is an open-weight model from Hugging Face (`openai/gpt-oss-120b`, Apache 2.0) called through an OpenAI-compatible API: Groq by default, or the Hugging Face router (see "Changing models"). Without an `LLM_API_KEY`, the Worker falls back to plain Gemini answers with no actions. The API keys live only in the Worker as secrets, never in the site's code.
 
 ## What the bot knows
 
@@ -40,6 +43,7 @@ You need Node.js (already installed) and two free accounts.
    npm run build-index                 # embeds the site content into src/knowledge.json
    npx wrangler login                  # opens the browser to connect Cloudflare
    npx wrangler secret put GEMINI_API_KEY   # paste the same key when asked
+   npx wrangler secret put LLM_API_KEY      # your Groq key (console.groq.com/keys), for the agent
    npm run deploy
    ```
 
@@ -89,7 +93,16 @@ Then commit `src/knowledge.json`.
 
 ## Changing models
 
-Set `GEMINI_CHAT_MODEL` or `GEMINI_EMBED_MODEL` in `wrangler.toml`. If you change the embedding model, rebuild the index with the same model (`GEMINI_EMBED_MODEL=... npm run build-index`). The Worker refuses to answer if the two don't match.
+**Chat model.** Set `LLM_MODEL` and `LLM_BASE_URL` in `wrangler.toml`, then put the matching key in the `LLM_API_KEY` secret:
+
+| Host | `LLM_BASE_URL` | Key |
+|---|---|---|
+| Groq (default, generous free tier) | `https://api.groq.com/openai/v1` | https://console.groq.com/keys |
+| Hugging Face router | `https://router.huggingface.co/v1` | https://huggingface.co/settings/tokens (needs "Make calls to Inference Providers") |
+
+The model must support tool calling. `LLM_REASONING_EFFORT` ("low") is for gpt-oss models; set it to "" for others.
+
+**Fallback and embeddings.** Set `GEMINI_CHAT_MODEL` or `GEMINI_EMBED_MODEL` in `wrangler.toml`. If you change the embedding model, rebuild the index with the same model (`GEMINI_EMBED_MODEL=... npm run build-index`). The Worker refuses to answer if the two don't match.
 
 ## Tests
 

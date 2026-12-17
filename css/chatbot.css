@@ -25,12 +25,105 @@
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
 }
 
+.chatbot-toggle-label {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+
+.chatbot-toggle-title {
+  font: inherit;
+}
+
+.chatbot-toggle-sub {
+  color: var(--text-muted);
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* Open: the launcher shrinks to a round close button under the panel. */
 .chatbot-toggle.is-open {
   padding: 6px;
 }
 
 .chatbot-toggle.is-open .chatbot-toggle-label {
   display: none;
+}
+
+.chatbot-orb-close {
+  display: none;
+}
+
+.chatbot-toggle.is-open .chatbot-orb-sigma {
+  display: none;
+}
+
+.chatbot-toggle.is-open .chatbot-orb-close {
+  display: block;
+}
+
+/* A soft ring that pulses twice after the page loads, so visitors notice Sigma. */
+.chatbot-toggle:not(.is-open) .chatbot-orb {
+  position: relative;
+}
+
+.chatbot-toggle:not(.is-open) .chatbot-orb::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: chatbot-ping 1.6s ease-out 2.5s 2;
+}
+
+@keyframes chatbot-ping {
+  0% { opacity: 0.7; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+.chatbot-toggle:hover .chatbot-orb-sigma {
+  display: inline-block;
+  transform: rotate(-12deg);
+}
+
+.chatbot-orb-sigma {
+  transition: transform 0.25s ease;
+}
+
+/* Per theme: a notebook tab in Paper, a glowing pill in Neural, a prompt in Terminal. */
+[data-theme="paper"] .chatbot-toggle {
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(29, 36, 51, 0.14);
+}
+
+[data-theme="paper"] .chatbot-toggle-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+[data-theme="paper"] .chatbot-toggle:hover {
+  box-shadow: 4px 5px 0 rgba(29, 36, 51, 0.16);
+}
+
+[data-theme="neural"] .chatbot-toggle {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--accent-soft), 0 0 22px var(--accent-soft);
+}
+
+[data-theme="terminal"] .chatbot-toggle {
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+
+[data-theme="terminal"] .chatbot-toggle-title::before {
+  content: "> ";
+  color: var(--accent);
+}
+
+[data-theme="terminal"] .chatbot-orb {
+  border-radius: 4px;
 }
 
 /* The Σ mark: an accent disc used for the launcher and avatars. */
@@ -98,9 +191,8 @@
   animation: chatbot-pop 0.2s ease-out;
 }
 
-[data-theme="chalk"] .chatbot-panel,
-[data-theme="ocean"] .chatbot-panel,
-[data-theme="gold"] .chatbot-panel {
+[data-theme="neural"] .chatbot-panel,
+[data-theme="terminal"] .chatbot-panel {
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
 }
 
@@ -386,13 +478,113 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chatbot-toggle {
+  .chatbot-toggle,
+  .chatbot-orb-sigma {
     transition: none;
+  }
+
+  .chatbot-toggle .chatbot-orb::after {
+    animation: none;
   }
 
   .chatbot-typing span,
   .chatbot-panel,
   .chatbot-row {
+    animation: none;
+  }
+}
+
+/* ---------- Actions: buttons, email drafts, and the section Sigma points at ---------- */
+
+.chatbot-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chatbot-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font: 600 12.5px/1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chatbot-action:hover,
+.chatbot-action-primary {
+  background: var(--accent);
+  color: var(--bg-main);
+}
+
+.chatbot-action-primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.chatbot-email {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.chatbot-email-label {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chatbot-email-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 0 0 8px;
+  font-size: 12.5px;
+}
+
+.chatbot-email-meta dt {
+  color: var(--text-muted);
+}
+
+.chatbot-email-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.chatbot-email-body {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--surface-border);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* A brief outline around the section Sigma just scrolled to. */
+.sigma-pointed {
+  border-radius: var(--radius);
+  animation: sigma-point 2.2s ease-out;
+}
+
+@keyframes sigma-point {
+  0%,
+  35% { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 6px var(--accent-soft); }
+  100% { box-shadow: 0 0 0 3px transparent, 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sigma-pointed {
     animation: none;
   }
 }

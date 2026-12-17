@@ -1,1 +1,4 @@
 GEMINI_API_KEY="paste-your-key-from-aistudio.google.com"
+# Chat model key: Groq (console.groq.com/keys) by default, or a Hugging Face token if LLM_BASE_URL
+# in wrangler.toml points at https://router.huggingface.co/v1. Leave it out to use Gemini for chat.
+LLM_API_KEY="paste-your-groq-or-hugging-face-key"

@@ -1,10 +1,17 @@
 // Cloudflare Worker: RAG chatbot backend for the portfolio site.
-// POST /chat {message, history} -> {answer, sources}
-// GET  /health                  -> {ok, chunks}
+// POST /chat {message, history} -> {answer, sources, actions}
+// GET  /health                  -> {ok, chunks, model}
+//
+// With LLM_API_KEY set, answers come from an open-weight model on an OpenAI-compatible API
+// (Groq by default, or the Hugging Face router) that can use tools: scroll the site, draft an
+// email, show a link, switch the theme, or search the knowledge base again. Without it, the
+// Worker falls back to plain Gemini answers. Retrieval always uses Gemini embeddings.
 
 import knowledge from "./knowledge.json";
 import { DEFAULT_CHAT_MODEL, DEFAULT_EMBED_MODEL, GeminiError, embedQuery, generate } from "./gemini.js";
-import { buildContents, cleanHistory, cleanMessage, sourceSections, systemPrompt, topK } from "./rag.js";
+import { DEFAULT_LLM_MODEL, LlmError, chat } from "./llm.js";
+import { runAgent, withModelFallback } from "./agent.js";
+import { buildContents, buildMessages, cleanHistory, cleanMessage, sourceSections, systemPrompt, topK } from "./rag.js";
 
 // 8 short chunks is still a small prompt, and list questions ("what awards...") need several.
 const TOP_K = 8;
@@ -45,7 +52,11 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, chunks: knowledge.chunks.length }, 200, cors);
+      return json(
+        { ok: true, chunks: knowledge.chunks.length, model: env.LLM_API_KEY ? env.LLM_MODEL || DEFAULT_LLM_MODEL : "gemini" },
+        200,
+        cors,
+      );
     }
 
     if (url.pathname !== "/chat" || request.method !== "POST") {
@@ -89,9 +100,37 @@ export default {
       return json({ error: "Knowledge base was built with a different embedding model. Rebuild it." }, 500, cors);
     }
 
+    const search = async (text) => topK(await embedQuery(env.GEMINI_API_KEY, embedModel, text), knowledge.chunks, TOP_K);
+
     try {
-      const queryEmbedding = await embedQuery(env.GEMINI_API_KEY, embedModel, message);
-      const retrieved = topK(queryEmbedding, knowledge.chunks, TOP_K);
+      const retrieved = await search(message);
+
+      let result = null;
+      if (env.LLM_API_KEY) {
+        const config = { apiKey: env.LLM_API_KEY, baseUrl: env.LLM_BASE_URL, reasoningEffort: env.LLM_REASONING_EFFORT };
+        const models = [env.LLM_MODEL || DEFAULT_LLM_MODEL, ...String(env.LLM_FALLBACK_MODELS || "").split(",")]
+          .map((m) => m.trim())
+          .filter(Boolean);
+        try {
+          result = await runAgent({
+            messages: buildMessages(systemPrompt(new Date(), { agent: true }), message, history, retrieved),
+            chat: withModelFallback(models, (model, messages, tools) => chat({ ...config, model }, messages, tools), (e) => e instanceof LlmError && e.status === 429),
+            search,
+          });
+        } catch (error) {
+          // Every open model is out of free quota for now: answer with Gemini below (no page actions).
+          if (!(error instanceof LlmError && error.status === 429)) throw error;
+          console.warn("Open models rate-limited; falling back to Gemini.", error.message);
+        }
+      }
+
+      if (result) {
+        const couldNotAnswer = /\b(don't|do not) know\b|can only help with/i.test(result.answer);
+        // Sources only when the visitor asked a question, not for "take me to..." style requests.
+        const sources = couldNotAnswer || result.actions.length ? [] : sourceSections([...retrieved, ...result.retrieved].sort((a, b) => b.score - a.score));
+        return json({ answer: result.answer, sources, actions: result.actions }, 200, cors);
+      }
+
       const contents = buildContents(message, history, retrieved);
       const answer = await generate(env.GEMINI_API_KEY, env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, systemPrompt(), contents);
       // When the bot couldn't answer, listing sources would wrongly suggest it found something.
@@ -99,7 +138,7 @@ export default {
       return json({ answer, sources: couldNotAnswer ? [] : sourceSections(retrieved) }, 200, cors);
     } catch (error) {
       console.error(error);
-      if (error instanceof GeminiError && error.status === 429) {
+      if ((error instanceof GeminiError || error instanceof LlmError) && error.status === 429) {
         return json({ error: "The chatbot has hit its free usage limit for now. Please try again later." }, 429, cors);
       }
       return json({ error: "Something went wrong answering that. Please try again." }, 502, cors);
